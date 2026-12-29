@@ -51,6 +51,7 @@ jobs:
       - name: Generate Android project & build APK
         run: |
           npx expo prebuild --platform android --no-install
+          echo "android.disableAutomaticComponentCreation=true" >> android/gradle.properties
           cd android
           ./gradlew assembleDebug --no-daemon
 
