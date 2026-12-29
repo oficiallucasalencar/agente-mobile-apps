@@ -5,23 +5,20 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000000"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.anonymous.cameracomaltadefinio",
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#000000"
-      },
       "permissions": [
         "CAMERA",
+        "RECORD_AUDIO",
         "WRITE_EXTERNAL_STORAGE",
         "READ_EXTERNAL_STORAGE"
       ]
@@ -30,14 +27,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Permita o acesso à câmera para tirar fotos em alta definição."
-        }
-      ],
-      [
-        "expo-media-library",
-        {
-          "photosPermission": "Permita salvar fotos na galeria.",
-          "savePhotosPermission": "Permita salvar fotos na galeria."
+          "cameraPermission": "Dê permissão para acessar a câmera em alta definição."
         }
       ]
     ]
