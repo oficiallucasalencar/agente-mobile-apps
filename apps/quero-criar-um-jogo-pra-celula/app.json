@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Jogo da Célula",
+    "name": "Jogo da Celula",
     "slug": "quero-criar-um-jogo-pra-celula",
     "version": "1.0.0",
     "orientation": "landscape",
@@ -15,14 +15,15 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.anonymous.querocriarumjogopracelula",
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#121212"
-      }
+      "package": "com.anonymous.querocriarumjogopracelula"
     },
     "plugins": [
-      "expo-screen-orientation"
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "LANDSCAPE"
+        }
+      ]
     ]
   }
 }
