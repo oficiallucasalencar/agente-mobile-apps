@@ -48,9 +48,19 @@ jobs:
                   write_png(p)
           '
 
-      - name: Generate Android project & build APK
+      - name: Generate Android project & bundle JS
         run: |
           npx expo prebuild --platform android --no-install
+          mkdir -p android/app/src/main/assets android/app/src/main/res
+          npx expo export:embed \
+            --platform android \
+            --dev false \
+            --entry-file index.js \
+            --bundle-output android/app/src/main/assets/index.android.bundle \
+            --assets-dest android/app/src/main/res
+
+      - name: Build debug APK
+        run: |
           cd android
           ./gradlew assembleDebug --no-daemon
 
