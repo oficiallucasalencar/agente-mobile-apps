@@ -97,7 +97,7 @@ export default function App() {
 
         return newSnake;
       });
-    }, 120);
+    }, 150);
 
     return () => clearInterval(interval);
   }, [isPlaying, isGameOver, direction, food]);
@@ -106,46 +106,36 @@ export default function App() {
     <View style={styles.container}>
       <StatusBar hidden />
       <View style={styles.header}>
-        <Text style={styles.title}>Celular Snake</Text>
+        <Text style={styles.title}>Joguinho da Cobrinha</Text>
         <Text style={styles.score}>Pontos: {score}</Text>
       </View>
 
       <View style={[styles.board, { width: boardSize.width, height: boardSize.height }]}>
         {snake.map((part, index) => {
-          const pixelSize = boardSize.width / GRID_SIZE;
-          return (
-            <View
-              key={index}
-              style={[
-                styles.snakePart,
-                {
-                  left: part.x * pixelSize,
-                  top: part.y * pixelSize,
-                  width: pixelSize,
-                  height: pixelSize,
-                }
-              ]}
-            />
-          );
+          const partStyle = {
+            left: `${(part.x / GRID_SIZE) * 100}%`,
+            top: `${(part.y / GRID_SIZE) * 100}%`,
+            width: `${100 / GRID_SIZE}%`,
+            height: `${100 / GRID_SIZE}%`,
+          };
+          return <View key={index} style={[styles.snakePart, index === 0 && styles.snakeHead, partStyle]} />;
         })}
 
-        <View
-          style={[
-            styles.food,
-            {
-              left: food.x * (boardSize.width / GRID_SIZE),
-              top: food.y * (boardSize.width / GRID_SIZE),
-              width: boardSize.width / GRID_SIZE,
-              height: boardSize.width / GRID_SIZE,
-            }
-          ]}
-        />
+        <View style={{
+          left: `${(food.x / GRID_SIZE) * 100}%`,
+          top: `${(food.y / GRID_SIZE) * 100}%`,
+          width: `${100 / GRID_SIZE}%`,
+          height: `${100 / GRID_SIZE}%`,
+          position: 'absolute',
+          backgroundColor: '#e74c3c',
+          borderRadius: 4,
+        }} />
 
         {!isPlaying && (
           <View style={styles.overlay}>
             <Text style={styles.overlayText}>{isGameOver ? 'FIM DE JOGO' : 'PRONTO?'}</Text>
             <TouchableOpacity style={styles.button} onPress={resetGame}>
-              <Text style={styles.buttonText}>{isGameOver ? 'JOGAR NOVAMENTE' : 'INICIAR'}</Text>
+              <Text style={styles.buttonText}>{isGameOver ? 'Jogar Novamente' : 'Iniciar Jogo'}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -155,20 +145,20 @@ export default function App() {
         <View style={styles.controls}>
           <View style={styles.controlRow}>
             <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'DOWN' && setDirection('UP')}>
-              <Ionicons name="arrow-up" size={28} color="#fff" />
+              <Ionicons name="arrow-up" size={24} color="#fff" />
             </TouchableOpacity>
           </View>
           <View style={styles.controlRow}>
             <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'RIGHT' && setDirection('LEFT')}>
-              <Ionicons name="arrow-back" size={28} color="#fff" />
+              <Ionicons name="arrow-back" size={24} color="#fff" />
             </TouchableOpacity>
             <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'LEFT' && setDirection('RIGHT')}>
-              <Ionicons name="arrow-forward" size={28} color="#fff" />
+              <Ionicons name="arrow-forward" size={24} color="#fff" />
             </TouchableOpacity>
           </View>
           <View style={styles.controlRow}>
             <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'UP' && setDirection('DOWN')}>
-              <Ionicons name="arrow-down" size={28} color="#fff" />
+              <Ionicons name="arrow-down" size={24} color="#fff" />
             </TouchableOpacity>
           </View>
         </View>
@@ -180,45 +170,43 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
+    backgroundColor: '#1a1a1a',
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-around',
+    alignItems: 'center',
     padding: 10,
   },
   header: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   title: {
-    color: '#00ffcc',
+    color: '#fff',
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 10,
   },
   score: {
-    color: '#ffffff',
+    color: '#2ecc71',
     fontSize: 16,
+    marginTop: 5,
   },
   board: {
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#111',
     position: 'relative',
-    borderColor: '#333',
     borderWidth: 2,
+    borderColor: '#333',
     borderRadius: 8,
   },
   snakePart: {
     position: 'absolute',
-    backgroundColor: '#00ffcc',
-    borderRadius: 3,
+    backgroundColor: '#2ecc71',
+    borderRadius: 2,
   },
-  food: {
-    position: 'absolute',
-    backgroundColor: '#ff3366',
-    borderRadius: 10,
+  snakeHead: {
+    backgroundColor: '#27ae60',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.85)',
+    backgroundColor: 'rgba(0,0,0,0.8)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -229,15 +217,15 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   button: {
-    backgroundColor: '#00ffcc',
-    paddingVertical: 10,
+    backgroundColor: '#2ecc71',
     paddingHorizontal: 20,
+    paddingVertical: 10,
     borderRadius: 5,
   },
   buttonText: {
-    color: '#121212',
+    color: '#fff',
+    fontSize: 16,
     fontWeight: 'bold',
-    fontSize: 14,
   },
   controls: {
     justifyContent: 'center',
@@ -245,12 +233,12 @@ const styles = StyleSheet.create({
   },
   controlRow: {
     flexDirection: 'row',
-    margin: 3,
+    marginVertical: 4,
   },
   controlBtn: {
-    backgroundColor: '#333',
+    backgroundColor: 'rgba(255,255,255,0.2)',
     padding: 12,
-    margin: 3,
-    borderRadius: 30,
+    borderRadius: 8,
+    marginHorizontal: 4,
   },
 });
