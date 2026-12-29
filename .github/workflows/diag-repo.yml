@@ -1,0 +1,75 @@
+name: Diagnose Repo & Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/quero-criar-um-jogo-pra-celula
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Collect repo snapshot
+        run: |
+          mkdir -p /tmp/diag
+          git status --short > /tmp/diag/git-status.txt || true
+          find "$GITHUB_WORKSPACE" -maxdepth 4 -not -path '*/.git/*' > /tmp/diag/tree.txt
+          cp package.json /tmp/diag/app-package.json 2>/dev/null || true
+          cp app.json /tmp/diag/app.json 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/package.json" /tmp/diag/root-package.json 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/package-lock.json" /tmp/diag/root-lock.json 2>/dev/null || true
+          cp package-lock.json /tmp/diag/app-lock.json 2>/dev/null || true
+
+      - name: Install dependencies
+        run: npm install 2>&1 | tee /tmp/diag/npm-install.log
+
+      - name: Collect resolved versions
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkgs = ["expo", "expo-modules-core", "react", "react-native", "@react-native/gradle-plugin"];
+            const out = {};
+            for (const p of pkgs) {
+              try {
+                out[p] = require(`./node_modules/${p}/package.json`).version;
+              } catch (e) {
+                out[p] = "NOT_FOUND";
+              }
+            }
+            fs.writeFileSync("/tmp/diag/versions.json", JSON.stringify(out, null, 2));
+          '
+
+      - name: Prebuild & Gradle diagnostic
+        continue-on-error: true
+        run: |
+          npx expo prebuild --platform android --no-install 2>&1 | tee /tmp/diag/prebuild.log
+          find android -maxdepth 3 -type f | sort > /tmp/diag/android-files.txt 2>/dev/null || true
+          for f in android/build.gradle android/app/build.gradle android/settings.gradle android/gradle.properties android/gradle/wrapper/gradle-wrapper.properties; do
+            echo "===== $f =====" >> /tmp/diag/gradle-configs.txt
+            cat "$f" >> /tmp/diag/gradle-configs.txt 2>&1 || true
+          done
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/diag/gradle-stacktrace.log
+
+      - name: Upload diagnostic bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-diagnostic-bundle
+          path: /tmp/diag/*
