@@ -15,12 +15,12 @@ export default function App() {
 
   if (!permission.granted) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.message}>Precisamos de acesso à câmera para alta definição</Text>
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.text}>Precisamos de sua permissão para usar a câmera</Text>
         <TouchableOpacity style={styles.button} onPress={requestPermission}>
-          <Text style={styles.text}>Conceder Permissão</Text>
+          <Text style={styles.textButton}>Conceder Permissão</Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -47,17 +47,17 @@ export default function App() {
         <View style={styles.previewContainer}>
           <Image source={{ uri: photo }} style={styles.previewImage} />
           <TouchableOpacity style={styles.button} onPress={() => setPhoto(null)}>
-            <Text style={styles.text}>Tirar Outra Foto</Text>
+            <Text style={styles.textButton}>Tirar Outra Foto</Text>
           </TouchableOpacity>
         </View>
       ) : (
         <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
           <View style={styles.buttonContainer}>
-            <TouchableOpacity style={styles.buttonFlip} onPress={toggleCameraFacing}>
-              <Text style={styles.text}>Inverter</Text>
+            <TouchableOpacity style={styles.button} onPress={toggleCameraFacing}>
+              <Text style={styles.textButton}>Virar</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.buttonCapture} onPress={takePicture}>
-              <View style={styles.innerCaptureButton} />
+            <TouchableOpacity style={[styles.button, styles.captureButton]} onPress={takePicture}>
+              <Text style={styles.textButton}>Capturar</Text>
             </TouchableOpacity>
           </View>
         </CameraView>
@@ -78,12 +78,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#000',
   },
-  message: {
-    textAlign: 'center',
-    paddingBottom: 10,
-    color: '#fff',
-    fontSize: 16,
-  },
   camera: {
     flex: 1,
   },
@@ -94,40 +88,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     alignItems: 'flex-end',
     marginBottom: 40,
-    paddingHorizontal: 20,
   },
   button: {
-    backgroundColor: '#007AFF',
     padding: 15,
+    backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: 8,
     alignItems: 'center',
-    margin: 20,
   },
-  buttonFlip: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    padding: 12,
-    borderRadius: 8,
-    alignSelf: 'flex-end',
+  captureButton: {
+    backgroundColor: '#007AFF',
   },
-  buttonCapture: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-  },
-  innerCaptureButton: {
-    width: 65,
-    height: 65,
-    borderRadius: 32.5,
-    backgroundColor: '#fff',
+  textButton: {
+    fontSize: 16,
+    color: '#fff',
+    fontWeight: 'bold',
   },
   text: {
     fontSize: 18,
-    color: 'white',
-    fontWeight: 'bold',
+    color: '#fff',
+    textAlign: 'center',
+    padding: 20,
   },
   previewContainer: {
     flex: 1,

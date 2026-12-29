@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Camera Alta Definicao",
-    "slug": "camera-com-alta-definicao",
+    "name": "camera-com-alta-defini-o",
+    "slug": "camera-com-alta-defini-o",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -15,7 +15,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.anonymous.cameracomaltadefinicao",
+      "package": "com.anonymous.cameracomaltadefinio",
       "permissions": [
         "CAMERA",
         "WRITE_EXTERNAL_STORAGE",
@@ -26,7 +26,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Dê permissão para acessar a câmera em alta definição."
+          "cameraPermission": "Conceder permissão para utilizar a câmera em alta definição."
         }
       ]
     ]

@@ -1,8 +1,11 @@
 node_modules/
 .expo/
 dist/
-npm-debug.*
+npm-debug.log*
 *.jks
+*.p8
 *.p12
 *.key
-*.asc
+*.mobileprovision
+*.orig.*
+web-build/
