@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "camera-com-alta-defini-o",
+    "name": "Camera Alta Definicao",
     "slug": "camera-com-alta-defini-o",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -26,7 +26,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Conceder permissão para utilizar a câmera em alta definição."
+          "cameraPermission": "Permitir acesso à câmera para tirar fotos em alta definição."
         }
       ]
     ]
