@@ -1,28 +1,33 @@
 {
   "expo": {
-    "name": "quero-criar-um-jogo-pra-celula",
+    "name": "Snake Game Android",
     "slug": "quero-criar-um-jogo-pra-celula",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "landscape",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#121212"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {
-      "package": "com.oficiallucasalencar.querocriarumjogopracelula",
+      "package": "com.anonymous.querocriarumjogopracelula",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#121212"
       }
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "LANDSCAPE"
+        }
+      ]
+    ]
   }
 }
