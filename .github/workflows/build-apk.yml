@@ -21,22 +21,23 @@ jobs:
         with:
           node-version: 20
 
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
       - name: Install dependencies
         run: npm install
 
-      - name: Build Android APK (Expo / Gradle)
+      - name: Generate Android project & build APK
         run: |
-          if [ -d "android" ]; then
-            cd android && ./gradlew assembleRelease
-          else
-            npx expo export --platform android --output-dir dist
-          fi
+          npx expo prebuild --platform android --no-install
+          cd android
+          ./gradlew assembleRelease
 
-      - name: Upload build artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: android-build
-          path: |
-            apps/quero-criar-um-jogo-pra-celula/android/app/build/outputs/apk/release/*.apk
-            apps/quero-criar-um-jogo-pra-celula/dist/**
-          if-no-files-found: warn
+          name: app-release-apk
+          path: apps/quero-criar-um-jogo-pra-celula/android/app/build/outputs/apk/release/*.apk
