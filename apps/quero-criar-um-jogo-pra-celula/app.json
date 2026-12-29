@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Jogo da Celula",
+    "name": "quero-criar-um-jogo-pra-celula",
     "slug": "quero-criar-um-jogo-pra-celula",
     "version": "1.0.0",
     "orientation": "landscape",
@@ -9,13 +9,18 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#121212"
+      "backgroundColor": "#111111"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.querocriarumjogopracelula"
     },
     "android": {
-      "package": "com.anonymous.querocriarumjogopracelula"
+      "package": "com.anonymous.querocriarumjogopracelula",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#111111"
+      }
     },
     "plugins": [
       [

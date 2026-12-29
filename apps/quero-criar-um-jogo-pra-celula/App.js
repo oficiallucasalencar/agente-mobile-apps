@@ -97,7 +97,7 @@ export default function App() {
 
         return newSnake;
       });
-    }, 150);
+    }, 120);
 
     return () => clearInterval(interval);
   }, [isPlaying, isGameOver, direction, food]);
@@ -106,36 +106,48 @@ export default function App() {
     <View style={styles.container}>
       <StatusBar hidden />
       <View style={styles.header}>
-        <Text style={styles.title}>Joguinho da Cobrinha</Text>
+        <Text style={styles.title}>JOGO DA COBRINHA</Text>
         <Text style={styles.score}>Pontos: {score}</Text>
       </View>
 
       <View style={[styles.board, { width: boardSize.width, height: boardSize.height }]}>
         {snake.map((part, index) => {
-          const partStyle = {
-            left: `${(part.x / GRID_SIZE) * 100}%`,
-            top: `${(part.y / GRID_SIZE) * 100}%`,
-            width: `${100 / GRID_SIZE}%`,
-            height: `${100 / GRID_SIZE}%`,
-          };
-          return <View key={index} style={[styles.snakePart, index === 0 && styles.snakeHead, partStyle]} />;
+          const pWidth = boardSize.width / GRID_SIZE;
+          const pHeight = boardSize.height / GRID_SIZE;
+          return (
+            <View
+              key={index}
+              style={[
+                styles.snakePart,
+                {
+                  left: part.x * pWidth,
+                  top: part.y * pHeight,
+                  width: pWidth,
+                  height: pHeight,
+                },
+              ]}
+            />
+          );
         })}
-
-        <View style={{
-          left: `${(food.x / GRID_SIZE) * 100}%`,
-          top: `${(food.y / GRID_SIZE) * 100}%`,
-          width: `${100 / GRID_SIZE}%`,
-          height: `${100 / GRID_SIZE}%`,
-          position: 'absolute',
-          backgroundColor: '#e74c3c',
-          borderRadius: 4,
-        }} />
+        <View
+          style={[
+            styles.food,
+            {
+              left: food.x * (boardSize.width / GRID_SIZE),
+              top: food.y * (boardSize.height / GRID_SIZE),
+              width: boardSize.width / GRID_SIZE,
+              height: boardSize.height / GRID_SIZE,
+            },
+          ]}
+        />
 
         {!isPlaying && (
           <View style={styles.overlay}>
-            <Text style={styles.overlayText}>{isGameOver ? 'FIM DE JOGO' : 'PRONTO?'}</Text>
+            <Text style={styles.overlayText}>
+              {isGameOver ? 'FIM DE JOGO' : 'COBRINHA CELL'}
+            </Text>
             <TouchableOpacity style={styles.button} onPress={resetGame}>
-              <Text style={styles.buttonText}>{isGameOver ? 'Jogar Novamente' : 'Iniciar Jogo'}</Text>
+              <Text style={styles.buttonText}>{isGameOver ? 'JOGAR NOVAMENTE' : 'INICIAR'}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -170,39 +182,41 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+    backgroundColor: '#111',
     alignItems: 'center',
-    padding: 10,
+    justifyContent: 'center',
   },
   header: {
-    alignItems: 'flex-start',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '90%',
+    marginBottom: 5,
   },
   title: {
-    color: '#fff',
-    fontSize: 18,
+    color: '#0ff',
+    fontSize: 16,
     fontWeight: 'bold',
   },
   score: {
-    color: '#2ecc71',
+    color: '#fff',
     fontSize: 16,
-    marginTop: 5,
+    fontWeight: 'bold',
   },
   board: {
-    backgroundColor: '#111',
-    position: 'relative',
+    backgroundColor: '#222',
     borderWidth: 2,
-    borderColor: '#333',
-    borderRadius: 8,
+    borderColor: '#0ff',
+    position: 'relative',
   },
   snakePart: {
+    backgroundColor: '#0ff',
     position: 'absolute',
-    backgroundColor: '#2ecc71',
-    borderRadius: 2,
+    borderRadius: 3,
   },
-  snakeHead: {
-    backgroundColor: '#27ae60',
+  food: {
+    backgroundColor: '#f00',
+    position: 'absolute',
+    borderRadius: 10,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
@@ -217,28 +231,31 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   button: {
-    backgroundColor: '#2ecc71',
-    paddingHorizontal: 20,
+    backgroundColor: '#0ff',
     paddingVertical: 10,
+    paddingHorizontal: 20,
     borderRadius: 5,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 16,
+    color: '#000',
     fontWeight: 'bold',
+    fontSize: 16,
   },
   controls: {
-    justifyContent: 'center',
+    marginTop: 10,
     alignItems: 'center',
   },
   controlRow: {
     flexDirection: 'row',
-    marginVertical: 4,
+    marginVertical: 2,
   },
   controlBtn: {
     backgroundColor: 'rgba(255,255,255,0.2)',
-    padding: 12,
-    borderRadius: 8,
-    marginHorizontal: 4,
+    width: 45,
+    height: 45,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 5,
+    borderRadius: 22.5,
   },
 });
