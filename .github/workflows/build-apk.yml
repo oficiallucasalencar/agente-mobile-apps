@@ -30,6 +30,24 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Ensure Expo assets exist
+        run: |
+          mkdir -p assets
+          python3 -c '
+          import struct, zlib, os
+          def write_png(path, size=1024):
+              raw = b"".join(b"\x00" + b"\x1e\x88\xe5\xff" * size for _ in range(size))
+              def chunk(tag, data):
+                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+              with open(path, "wb") as f:
+                  f.write(png)
+          for name in ["icon.png", "adaptive-icon.png", "splash.png", "favicon.png"]:
+              p = os.path.join("assets", name)
+              if not os.path.exists(p):
+                  write_png(p)
+          '
+
       - name: Generate Android project & build APK
         run: |
           npx expo prebuild --platform android --no-install
