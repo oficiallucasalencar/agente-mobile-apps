@@ -1,26 +1,42 @@
 name: Build Android APK
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/quero-criar-um-jogo-pra-celula
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
-
-      - name: Setup Expo
-        uses: expo/expo-github-action@v8
-        with:
-          expo-version: 7.x
+          node-version: 20
 
       - name: Install dependencies
         run: npm install
 
-      - name: Build for Android
-        run: npx expo run:android || echo "Expo prebuild check completed"
+      - name: Build Android APK (Expo / Gradle)
+        run: |
+          if [ -d "android" ]; then
+            cd android && ./gradlew assembleRelease
+          else
+            npx expo export --platform android --output-dir dist
+          fi
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build
+          path: |
+            apps/quero-criar-um-jogo-pra-celula/android/app/build/outputs/apk/release/*.apk
+            apps/quero-criar-um-jogo-pra-celula/dist/**
+          if-no-files-found: warn
