@@ -51,22 +51,6 @@ jobs:
       - name: Generate Android project & build APK
         run: |
           npx expo prebuild --platform android --no-install
-          node -e '
-            const fs = require("fs");
-            const p = "android/settings.gradle";
-            if (fs.existsSync(p)) {
-              let s = fs.readFileSync(p, "utf8");
-              const entry = "includeBuild(\"../node_modules/expo-modules-core/android/expo-gradle-plugin\")";
-              if (!s.includes(entry)) {
-                if (/pluginManagement\s*\{/.test(s)) {
-                  s = s.replace(/pluginManagement\s*\{/, `pluginManagement {\n  ${entry}`);
-                } else {
-                  s = `pluginManagement {\n  ${entry}\n}\n` + s;
-                }
-                fs.writeFileSync(p, s);
-              }
-            }
-          '
           cd android
           ./gradlew assembleDebug --no-daemon
 
