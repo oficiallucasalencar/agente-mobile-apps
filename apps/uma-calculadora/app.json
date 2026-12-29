@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "uma-calculadora",
+    "name": "Uma Calculadora",
     "slug": "uma-calculadora",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,7 +15,11 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.anonymous.umacalculadora"
+      "package": "com.anonymous.umacalculadora",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"

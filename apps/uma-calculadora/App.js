@@ -11,18 +11,19 @@ export default function App() {
       setEquation(display + ' ' + value + ' ');
       setDisplay('0');
     } else {
-      setDisplay(display === '0' ? value : display + value);
+      setDisplay(prev => (prev === '0' ? value : prev + value));
     }
   };
 
-  const clear = () => {
+  const handleClear = () => {
     setDisplay('0');
     setEquation('');
   };
 
-  const calculate = () => {
+  const handleCalculate = () => {
     try {
-      const result = eval(equation + display);
+      const fullExpr = equation + display;
+      const result = eval(fullExpr);
       setDisplay(String(result));
       setEquation('');
     } catch (error) {
@@ -30,56 +31,100 @@ export default function App() {
     }
   };
 
+  const buttons = [
+    ['C', '(', ')', '/'],
+    ['7', '8', '9', '*'],
+    ['4', '5', '6', '-'],
+    ['1', '2', '3', '+'],
+    ['0', '.', '=']
+  ];
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
-      <View style={styles.resultContainer}>
+      <View style={styles.displayContainer}>
         <Text style={styles.equationText}>{equation}</Text>
         <Text style={styles.displayText}>{display}</Text>
       </View>
       <View style={styles.buttonsContainer}>
-        <View style={styles.row}>
-          <TouchableOpacity style={[styles.button, styles.actionButton]} onPress={clear}><Text style={styles.buttonText}>C</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.button, styles.actionButton]} onPress={() => handlePress('/')}><Text style={styles.buttonText}>÷</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.button, styles.actionButton]} onPress={() => handlePress('*')}><Text style={styles.buttonText}>×</Text></TouchableOpacity>
-        </View>
-        <View style={styles.row}>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('7')}><Text style={styles.buttonText}>7</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('8')}><Text style={styles.buttonText}>8</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('9')}><Text style={styles.buttonText}>9</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.button, styles.actionButton]} onPress={() => handlePress('-')}><Text style={styles.buttonText}>-</Text></TouchableOpacity>
-        </View>
-        <View style={styles.row}>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('4')}><Text style={styles.buttonText}>4</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('5')}><Text style={styles.buttonText}>5</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('6')}><Text style={styles.buttonText}>6</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.button, styles.actionButton]} onPress={() => handlePress('+')}><Text style={styles.buttonText}>+</Text></TouchableOpacity>
-        </View>
-        <View style={styles.row}>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('1')}><Text style={styles.buttonText}>1</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('2')}><Text style={styles.buttonText}>2</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('3')}><Text style={styles.buttonText}>3</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.button, styles.equalsButton]} onPress={calculate}><Text style={styles.buttonText}>=</Text></TouchableOpacity>
-        </View>
-        <View style={styles.row}>
-          <TouchableOpacity style={[styles.button, styles.zeroButton]} onPress={() => handlePress('0')}><Text style={styles.buttonText}>0</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('.')}><Text style={styles.buttonText}>.</Text></TouchableOpacity>
-        </View>
+        {buttons.map((row, rowIndex) => (
+          <View key={rowIndex} style={styles.row}>
+            {row.map((button) => (
+              <TouchableOpacity
+                key={button}
+                style={[
+                  styles.button,
+                  ['/', '*', '-', '+', '='].includes(button) && styles.operatorButton,
+                  button === 'C' && styles.clearButton,
+                  button === '0' && styles.zeroButton
+                ]}
+                onPress={() => {
+                  if (button === 'C') handleClear();
+                  else if (button === '=') handleCalculate();
+                  else handlePress(button);
+                }}
+              >
+                <Text style={styles.buttonText}>{button}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ))}
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#171717', justifyContent: 'flex-end' },
-  resultContainer: { padding: 24, justifyContent: 'flex-end', alignItems: 'flex-end', minHeight: 160 },
-  equationText: { color: '#888', fontSize: 20, marginBottom: 8 },
-  displayText: { color: '#fff', fontSize: 48, fontWeight: 'bold' },
-  buttonsContainer: { paddingBottom: 20 },
-  row: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 12 },
-  button: { backgroundColor: '#333', width: '22%', aspectRatio: 1, justifyContent: 'center', alignItems: 'center', borderRadius: 16 },
-  actionButton: { backgroundColor: '#ff9500' },
-  equalsButton: { backgroundColor: '#34c759', height: 'auto', aspectRatio: 0.48 },
-  zeroButton: { width: '48%' },
-  buttonText: { color: '#fff', fontSize: 24, fontWeight: '600' }
+  container: {
+    flex: 1,
+    backgroundColor: '#121212',
+    justifyContent: 'flex-end',
+  },
+  displayContainer: {
+    padding: 24,
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    minHeight: 160,
+  },
+  equationText: {
+    color: '#888',
+    fontSize: 20,
+    marginBottom: 8,
+  },
+  displayText: {
+    color: '#fff',
+    fontSize: 48,
+    fontWeight: 'bold',
+  },
+  buttonsContainer: {
+    paddingBottom: 24,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 12,
+  },
+  button: {
+    backgroundColor: '#2d2d2d',
+    width: 75,
+    height: 75,
+    borderRadius: 37.5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  operatorButton: {
+    backgroundColor: '#ff9500',
+  },
+  clearButton: {
+    backgroundColor: '#a6a6a6',
+  },
+  zeroButton: {
+    width: 162,
+    alignItems: 'flex-start',
+    paddingLeft: 30,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 28,
+  },
 });
