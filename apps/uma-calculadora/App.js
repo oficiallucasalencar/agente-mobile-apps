@@ -11,76 +11,61 @@ export default function App() {
       setEquation(display + ' ' + value + ' ');
       setDisplay('0');
     } else {
-      setDisplay(prev => prev === '0' ? value : prev + value);
+      setDisplay(display === '0' ? value : display + value);
     }
   };
 
-  const clear = () => {
+  const handleClear = () => {
     setDisplay('0');
     setEquation('');
   };
 
-  const calculate = () => {
+  const handleCalculate = () => {
     try {
       const fullExpr = equation + display;
-      // eslint-disable-next-line no-eval
-      const result = eval(fullExpr.replace(/x/g, '*'));
+      const result = eval(fullExpr);
       setDisplay(String(result));
       setEquation('');
-    } catch (e) {
+    } catch (error) {
       setDisplay('Erro');
-      setEquation('');
     }
   };
 
-  const buttons = [
-    ['C', '(', ')', '/'],
-    ['7', '8', '9', '*'],
-    ['4', '5', '6', '-'],
-    ['1', '2', '3', '+'],
-    ['0', '.', '=']
-  ];
-
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="auto" />
       <View style={styles.displayContainer}>
         <Text style={styles.equationText}>{equation}</Text>
-        <Text style={styles.displayText} numberOfLines={1} adjustsFontSizeToFit>{display}</Text>
+        <Text style={styles.displayText}>{display}</Text>
       </View>
-
       <View style={styles.buttonsContainer}>
-        {buttons.map((row, rowIndex) => (
-          <View key={rowIndex} style={styles.row}>
-            {row.map((button, btnIndex) => {
-              let btnStyle = styles.button;
-              let textStyle = styles.buttonText;
-
-              if (['/', '*', '-', '+', '='].includes(button)) {
-                btnStyle = [styles.button, styles.operatorButton];
-              } else if (button === 'C') {
-                btnStyle = [styles.button, styles.clearButton];
-                textStyle = [styles.buttonText, styles.clearButtonText];
-              } else if (button === '0') {
-                btnStyle = [styles.button, styles.zeroButton];
-              }
-
-              return (
-                <TouchableOpacity
-                  key={btnIndex}
-                  style={btnStyle}
-                  onPress={() => {
-                    if (button === 'C') clear();
-                    else if (button === '=') calculate();
-                    else handlePress(button);
-                  }}
-                >
-                  <Text style={textStyle}>{button}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        ))}
+        <View style={styles.row}>
+          <TouchableOpacity style={[styles.button, styles.clearButton]} onPress={handleClear}><Text style={styles.buttonText}>C</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.button, styles.opButton]} onPress={() => handlePress('/')}><Text style={styles.buttonText}>/</Text></TouchableOpacity>
+        </View>
+        <View style={styles.row}>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('7')}><Text style={styles.buttonText}>7</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('8')}><Text style={styles.buttonText}>8</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('9')}><Text style={styles.buttonText}>9</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.button, styles.opButton]} onPress={() => handlePress('*')}><Text style={styles.buttonText}>*</Text></TouchableOpacity>
+        </View>
+        <View style={styles.row}>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('4')}><Text style={styles.buttonText}>4</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('5')}><Text style={styles.buttonText}>5</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('6')}><Text style={styles.buttonText}>6</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.button, styles.opButton]} onPress={() => handlePress('-')}><Text style={styles.buttonText}>-</Text></TouchableOpacity>
+        </View>
+        <View style={styles.row}>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('1')}><Text style={styles.buttonText}>1</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('2')}><Text style={styles.buttonText}>2</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('3')}><Text style={styles.buttonText}>3</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.button, styles.opButton]} onPress={() => handlePress('+')}><Text style={styles.buttonText}>+</Text></TouchableOpacity>
+        </View>
+        <View style={styles.row}>
+          <TouchableOpacity style={[styles.button, styles.zeroButton]} onPress={() => handlePress('0')}><Text style={styles.buttonText}>0</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress('.')}><Text style={styles.buttonText}>.</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.button, styles.equalsButton]} onPress={handleCalculate}><Text style={styles.buttonText}>=</Text></TouchableOpacity>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -89,19 +74,18 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
+    backgroundColor: '#1e1e1e',
     justifyContent: 'flex-end',
   },
   displayContainer: {
-    padding: 24,
+    padding: 20,
     justifyContent: 'flex-end',
     alignItems: 'flex-end',
-    minHeight: 160,
+    minHeight: 150,
   },
   equationText: {
     color: '#888',
     fontSize: 20,
-    marginBottom: 8,
   },
   displayText: {
     color: '#fff',
@@ -109,43 +93,38 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   buttonsContainer: {
-    padding: 12,
-    backgroundColor: '#1e1e1e',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    padding: 10,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   button: {
+    backgroundColor: '#333',
     flex: 1,
     aspectRatio: 1,
-    maxWidth: '22%',
-    backgroundColor: '#2d2d2d',
+    margin: 5,
     justifyContent: 'center',
-    alignment: 'center',
     alignItems: 'center',
-    borderRadius: 16,
-    margin: 4,
+    borderRadius: 10,
   },
   zeroButton: {
     flex: 2,
-    maxWidth: '48%',
   },
-  operatorButton: {
+  opButton: {
     backgroundColor: '#ff9500',
   },
   clearButton: {
-    backgroundColor: '#3a3a3c',
+    backgroundColor: '#a6a6a6',
+    flex: 3,
+  },
+  equalsButton: {
+    backgroundColor: '#34c759',
   },
   buttonText: {
     color: '#fff',
     fontSize: 24,
-    fontWeight: '600',
-  },
-  clearButtonText: {
-    color: '#ff453a',
+    fontWeight: 'bold',
   },
 });
