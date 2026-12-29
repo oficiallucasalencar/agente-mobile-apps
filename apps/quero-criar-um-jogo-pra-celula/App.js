@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -23,11 +23,14 @@ export default function App() {
 
   useEffect(() => {
     async function lockOrientation() {
-      await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
+      try {
+        await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
+      } catch (e) {
+        console.log(e);
+      }
     }
     lockOrientation();
     
-    // Definir tamanho do tabuleiro baseado na altura da tela em landscape
     const h = Math.min(dimension.height, dimension.width) * 0.8;
     setBoardSize({ width: h, height: h });
   }, []);
@@ -71,13 +74,11 @@ export default function App() {
         if (direction === 'LEFT') head.x -= 1;
         if (direction === 'RIGHT') head.x += 1;
 
-        // Atravessar paredes
         if (head.x < 0) head.x = GRID_SIZE - 1;
         if (head.x >= GRID_SIZE) head.x = 0;
         if (head.y < 0) head.y = GRID_SIZE - 1;
         if (head.y >= GRID_SIZE) head.y = 0;
 
-        // Morte por morder o próprio corpo
         const selfCollision = prevSnake.slice(1).some(part => part.x === head.x && part.y === head.y);
         if (selfCollision) {
           setIsGameOver(true);
@@ -87,7 +88,6 @@ export default function App() {
 
         let newSnake = [head, ...prevSnake];
 
-        // Comer comida
         if (head.x === food.x && head.y === food.y) {
           setScore(s => s + 1);
           setFood(generateFood(newSnake));
@@ -100,94 +100,75 @@ export default function App() {
     }, 150);
 
     return () => clearInterval(interval);
-  }, [direction, isPlaying, isGameOver, food]);
-
-  const changeDirection = (newDir) => {
-    if (
-      (direction === 'UP' && newDir === 'DOWN') ||
-      (direction === 'DOWN' && newDir === 'UP') ||
-      (direction === 'LEFT' && newDir === 'RIGHT') ||
-      (direction === 'RIGHT' && newDir === 'LEFT')
-    ) {
-      return;
-    }
-    setDirection(newDir);
-  };
-
-  const cellSize = boardSize.width / GRID_SIZE;
+  }, [isPlaying, isGameOver, direction, food]);
 
   return (
     <View style={styles.container}>
-      <StatusBar hidden />
-      
-      {/* Painel Esquerdo: Placar e Menu/Controles principais */}
-      <View style={styles.leftPanel}>
-        <Text style={styles.title}>SNAKE</Text>
-        <Text style={styles.scoreText}>Pontos: {score}</Text>
+      <StatusBar style="auto" />
+      <Text style={styles.title}>Snake Game</Text>
+      <Text style={styles.score}>Score: {score}</Text>
 
-        {!isPlaying && (
-          <TouchableOpacity style={styles.startButton} onPress={resetGame}>
-            <Text style={styles.startText}>{isGameOver ? 'JOGAR DE NOVO' : 'INICIAR'}</Text>
-          </TouchableOpacity>
-        )}
-
-        {isGameOver && (
-          <Text style={styles.gameOverText}>GAME OVER</Text>
-        )}
-      </View>
-
-      {/* Centro: O Tabuleiro do Jogo */}
       <View style={[styles.board, { width: boardSize.width, height: boardSize.height }]}>
-        {snake.map((part, index) => (
-          <View
-            key={index}
-            style={{
-              position: 'absolute',
-              left: part.x * cellSize,
-              top: part.y * cellSize,
-              width: cellSize - 1,
-              height: cellSize - 1,
-              backgroundColor: index === 0 ? '#4CAF50' : '#8BC34A',
-              borderRadius: 3,
-            }}
-          />
-        ))}
-
+        {snake.map((part, index) => {
+          const pWidth = boardSize.width / GRID_SIZE;
+          const pHeight = boardSize.height / GRID_SIZE;
+          return (
+            <View
+              key={index}
+              style={[
+                styles.snakePart,
+                {
+                  left: part.x * pWidth,
+                  top: part.y * pHeight,
+                  width: pWidth,
+                  height: pHeight,
+                  backgroundColor: index === 0 ? '#4CAF50' : '#8BC34A'
+                }
+              ]}
+            />
+          );
+        })}
         <View
-          style={{
-            position: 'absolute',
-            left: food.x * cellSize,
-            top: food.y * cellSize,
-            width: cellSize - 1,
-            height: cellSize - 1,
-            backgroundColor: '#FF5252',
-            borderRadius: cellSize / 2,
-          }}
+          style={[
+            styles.food,
+            {
+              left: food.x * (boardSize.width / GRID_SIZE),
+              top: food.y * (boardSize.height / GRID_SIZE),
+              width: boardSize.width / GRID_SIZE,
+              height: boardSize.height / GRID_SIZE
+            }
+          ]}
         />
       </View>
 
-      {/* Painel Direito: Controles com setas direcionais otimizados para celular */}
-      <View style={styles.rightPanel}>
-        <View style={styles.controlRow}>
-          <TouchableOpacity style={styles.controlBtn} onPress={() => changeDirection('UP')}>
-            <Ionicons name="chevron-up" size={28} color="#FFF" />
-          </TouchableOpacity>
+      {!isPlaying && (
+        <TouchableOpacity style={styles.button} onPress={resetGame}>
+          <Text style={styles.buttonText}>{isGameOver ? 'Jogar Novamente' : 'Iniciar Jogo'}</Text>
+        </TouchableOpacity>
+      )}
+
+      {isPlaying && (
+        <View style={styles.controls}>
+          <View style={styles.row}>
+            <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'DOWN' && setDirection('UP')}>
+              <Ionicons name="arrow-up" size={24} color="#fff" />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.row}>
+            <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'RIGHT' && setDirection('LEFT')}>
+              <Ionicons name="arrow-back" size={24} color="#fff" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'LEFT' && setDirection('RIGHT')}>
+              <Ionicons name="arrow-forward" size={24} color="#fff" />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.row}>
+            <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'UP' && setDirection('DOWN')}>
+              <Ionicons name="arrow-down" size={24} color="#fff" />
+            </TouchableOpacity>
+          </View>
         </View>
-        <View style={styles.controlRowMiddle}>
-          <TouchableOpacity style={styles.controlBtn} onPress={() => changeDirection('LEFT')}>
-            <Ionicons name="chevron-back" size={28} color="#FFF" />
-          </TouchableOpacity>
-          <View style={{ width: 50 }} />
-          <TouchableOpacity style={styles.controlBtn} onPress={() => changeDirection('RIGHT')}>
-            <Ionicons name="chevron-forward" size={28} color="#FFF" />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.controlRow}>
-          <TouchableOpacity style={styles.controlBtn} onPress={() => changeDirection('DOWN')}>
-            <Ionicons name="chevron-down" size={28} color="#FFF" />
-          </TouchableOpacity>
-        </View>
-      </View>
+      )}
     </View>
   );
 }
@@ -196,73 +177,67 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#121212',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 10,
-  },
-  leftPanel: {
-    width: '25%',
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 10
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#FFF',
-    marginBottom: 10,
-  },
-  scoreText: {
     fontSize: 18,
-    color: '#AAA',
-    marginBottom: 20,
-  },
-  startButton: {
-    backgroundColor: '#4CAF50',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-  },
-  startText: {
-    color: '#FFF',
     fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 5
+  },
+  score: {
     fontSize: 14,
-  },
-  gameOverText: {
-    color: '#FF5252',
-    fontWeight: 'bold',
-    fontSize: 16,
-    marginTop: 15,
+    color: '#aaa',
+    marginBottom: 10
   },
   board: {
-    backgroundColor: '#1E1E1E',
-    position: 'relative',
-    borderRadius: 8,
-    overflow: 'hidden',
+    backgroundColor: '#1e1e1e',
     borderWidth: 2,
     borderColor: '#333',
+    position: 'relative',
+    overflow: 'hidden'
   },
-  rightPanel: {
-    width: '30%',
-    alignItems: 'center',
-    justifyContent: 'center',
+  snakePart: {
+    position: 'absolute',
+    borderRadius: 3
   },
-  controlRow: {
+  food: {
+    position: 'absolute',
+    backgroundColor: '#E91E63',
+    borderRadius: 50
+  },
+  button: {
+    marginTop: 15,
+    backgroundColor: '#4CAF50',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 8
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold'
+  },
+  controls: {
+    marginTop: 10,
+    alignItems: 'center'
+  },
+  row: {
     flexDirection: 'row',
-    marginVertical: 4,
-  },
-  controlRowMiddle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 4,
+    margin: 2
   },
   controlBtn: {
-    width: 55,
-    height: 55,
     backgroundColor: '#333',
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 5,
+    padding: 12,
+    margin: 4,
+    borderRadius: 8
   },
+  gameOverText: {
+    color: '#ff5252',
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 10
+  }
 });
