@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "App Android Camera HD",
+    "name": "app-android-camera-hd-simples",
     "slug": "app-android-camera-hd-simples",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,22 +15,10 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.lucasalencar.appandroidcamerahdsimples",
-      "permissions": [
-        "CAMERA",
-        "RECORD_AUDIO",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_EXTERNAL_STORAGE"
-      ]
+      "package": "com.anonymous.appandroidcamerahdsimples"
     },
-    "plugins": [
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Permitir acesso à Câmera para tirar fotos em HD.",
-          "microphonePermission": "Permitir acesso ao Microfone para gravar vídeos."
-        }
-      ]
-    ]
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }
