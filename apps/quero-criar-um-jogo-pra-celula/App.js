@@ -89,7 +89,7 @@ export default function App() {
         let newSnake = [head, ...prevSnake];
 
         if (head.x === food.x && head.y === food.y) {
-          setScore(s => s + 1);
+          setScore(s => s + 10);
           setFood(generateFood(newSnake));
         } else {
           newSnake.pop();
@@ -97,7 +97,7 @@ export default function App() {
 
         return newSnake;
       });
-    }, 120);
+    }, 150);
 
     return () => clearInterval(interval);
   }, [isPlaying, isGameOver, direction, food]);
@@ -105,61 +105,76 @@ export default function App() {
   return (
     <View style={styles.container}>
       <StatusBar hidden />
-      <Text style={styles.title}>Celular Snake</Text>
-      <Text style={styles.score}>Pontos: {score}</Text>
-
-      <View style={[styles.board, { width: boardSize.width, height: boardSize.height }]}>
-        {snake.map((part, index) => (
-          <View
-            key={index}
-            style={[
-              styles.snakePart,
-              {
-                left: `${(part.x / GRID_SIZE) * 100}%`,
-                top: `${(part.y / GRID_SIZE) * 100}%`,
-                width: `${100 / GRID_SIZE}%`,
-                height: `${100 / GRID_SIZE}%`,
-              },
-            ]}
-          />
-        ))}
-        <View
-          style={[
-            styles.food,
-            {
-              left: `${(food.x / GRID_SIZE) * 100}%`,
-              top: `${(food.y / GRID_SIZE) * 100}%`,
-              width: `${100 / GRID_SIZE}%`,
-              height: `${100 / GRID_SIZE}%`,
-            },
-          ]}
-        />
+      <View style={styles.header}>
+        <Text style={styles.title}>🧬 Jogo da Célula</Text>
+        <Text style={styles.score}>Pontos: {score}</Text>
       </View>
 
-      {!isPlaying && (
-        <TouchableOpacity style={styles.button} onPress={resetGame}>
-          <Text style={styles.buttonText}>{isGameOver ? 'Jogar de Novo' : 'Iniciar Jogo'}</Text>
-        </TouchableOpacity>
-      )}
+      <View style={[styles.board, { width: boardSize.width, height: boardSize.height }]}>
+        {boardSize.width > 0 && snake.map((part, index) => {
+          const w = boardSize.width / GRID_SIZE;
+          const h = boardSize.height / GRID_SIZE;
+          return (
+            <View
+              key={index}
+              style={[
+                styles.snakePart,
+                {
+                  left: part.x * w,
+                  top: part.y * h,
+                  width: w,
+                  height: h,
+                  backgroundColor: index === 0 ? '#4ade80' : '#22c55e'
+                }
+              ]}
+            />
+          );
+        })}
+
+        {boardSize.width > 0 && (
+          <View
+            style={[
+              styles.food,
+              {
+                left: food.x * (boardSize.width / GRID_SIZE),
+                top: food.y * (boardSize.height / GRID_SIZE),
+                width: boardSize.width / GRID_SIZE,
+                height: boardSize.height / GRID_SIZE
+              }
+            ]}
+          />
+        )}
+
+        {!isPlaying && (
+          <View style={styles.overlay}>
+            <Text style={styles.overlayText}>
+              {isGameOver ? 'Fim de Jogo!' : 'Pronto para começar?'}
+            </Text>
+            <TouchableOpacity style={styles.button} onPress={resetGame}>
+              <Text style={styles.buttonText}>{isGameOver ? 'Jogar de Novo' : 'Iniciar'}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
 
       {isPlaying && (
         <View style={styles.controls}>
-          <View style={styles.row}>
-            <TouchableOpacity style={styles.controlButton} onPress={() => direction !== 'DOWN' && setDirection('UP')}>
-              <Ionicons name="arrow-up" size={24} color="#fff" />
+          <View style={styles.controlRow}>
+            <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'DOWN' && setDirection('UP')}>
+              <Ionicons name="chevron-up" size={28} color="#fff" />
             </TouchableOpacity>
           </View>
-          <View style={styles.row}>
-            <TouchableOpacity style={styles.controlButton} onPress={() => direction !== 'RIGHT' && setDirection('LEFT')}>
-              <Ionicons name="arrow-back" size={24} color="#fff" />
+          <View style={styles.controlRow}>
+            <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'RIGHT' && setDirection('LEFT')}>
+              <Ionicons name="chevron-back" size={28} color="#fff" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.controlButton} onPress={() => direction !== 'LEFT' && setDirection('RIGHT')}>
-              <Ionicons name="arrow-forward" size={24} color="#fff" />
+            <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'LEFT' && setDirection('RIGHT')}>
+              <Ionicons name="chevron-forward" size={28} color="#fff" />
             </TouchableOpacity>
           </View>
-          <View style={styles.row}>
-            <TouchableOpacity style={styles.controlButton} onPress={() => direction !== 'UP' && setDirection('DOWN')}>
-              <Ionicons name="arrow-down" size={24} color="#fff" />
+          <View style={styles.controlRow}>
+            <TouchableOpacity style={styles.controlBtn} onPress={() => direction !== 'UP' && setDirection('DOWN')}>
+              <Ionicons name="chevron-down" size={28} color="#fff" />
             </TouchableOpacity>
           </View>
         </View>
@@ -171,62 +186,87 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#111',
+    backgroundColor: '#0f172a',
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 10
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    paddingHorizontal: 20,
+    marginBottom: 5
   },
   title: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 5,
+    color: '#38bdf8',
+    fontSize: 18,
+    fontWeight: 'bold'
   },
   score: {
-    color: '#0f0',
-    fontSize: 14,
-    marginBottom: 5,
+    color: '#f8fafc',
+    fontSize: 18,
+    fontWeight: 'bold'
   },
   board: {
-    backgroundColor: '#222',
-    borderWidth: 2,
-    borderColor: '#444',
+    backgroundColor: '#1e293b',
     position: 'relative',
+    borderRadius: 8,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#334155'
   },
   snakePart: {
-    backgroundColor: '#0f0',
     position: 'absolute',
-    borderRadius: 2,
+    borderRadius: 4
   },
   food: {
-    backgroundColor: '#f00',
     position: 'absolute',
-    borderRadius: 50,
+    backgroundColor: '#ef4444',
+    borderRadius: 8
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  overlayText: {
+    color: '#fff',
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 15
   },
   button: {
-    marginTop: 10,
-    backgroundColor: '#00f',
-    paddingVertical: 8,
-    paddingHorizontal: 20,
-    borderRadius: 5,
+    backgroundColor: '#38bdf8',
+    paddingHorizontal: 25,
+    paddingVertical: 12,
+    borderRadius: 8
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: 'bold',
+    color: '#0f172a',
+    fontSize: 16,
+    fontWeight: 'bold'
   },
   controls: {
     position: 'absolute',
-    right: 20,
-    bottom: 10,
-    alignItems: 'center',
+    right: 30,
+    bottom: 20,
+    alignItems: 'center'
   },
-  row: {
+  controlRow: {
     flexDirection: 'row',
+    justifyContent: 'center'
   },
-  controlButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    padding: 12,
-    margin: 3,
+  controlBtn: {
+    backgroundColor: 'rgba(56, 189, 248, 0.2)',
+    width: 45,
+    height: 45,
+    margin: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderRadius: 8,
-  },
+    borderWidth: 1,
+    borderColor: '#38bdf8'
+  }
 });
