@@ -53,11 +53,14 @@ jobs:
           npx expo prebuild --platform android --no-install
           node -e '
             const fs = require("fs");
-            const p = "node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle";
+            const p = "android/settings.gradle";
             if (fs.existsSync(p)) {
               let s = fs.readFileSync(p, "utf8");
-              s = s.replace(/from\s+components\.release/g, "from components.findByName(\"release\") ?: components.findByName(\"default\")");
-              fs.writeFileSync(p, s);
+              const block = `pluginManagement {\n  includeBuild("../node_modules/expo-modules-core/android/expo-gradle-plugin")\n}\n`;
+              if (!s.includes("expo-gradle-plugin")) {
+                s = block + s;
+                fs.writeFileSync(p, s);
+              }
             }
           '
           cd android
