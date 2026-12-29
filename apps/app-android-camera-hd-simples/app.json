@@ -1,25 +1,21 @@
 {
   "expo": {
-    "name": "Câmera HD Simples",
+    "name": "App Android Camera HD",
     "slug": "app-android-camera-hd-simples",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000000"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#000000"
-      },
-      "package": "com.anonymous.appandroidcamerahdsimples",
+      "package": "com.lucasalencar.appandroidcamerahdsimples",
       "permissions": [
         "CAMERA",
         "RECORD_AUDIO",
@@ -31,8 +27,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Permitir que o aplicativo acesse sua câmera para tirar fotos HD.",
-          "microphonePermission": "Permitir que o aplicativo acesse seu microfone para gravar vídeos."
+          "cameraPermission": "Permitir acesso à Câmera para tirar fotos em HD.",
+          "microphonePermission": "Permitir acesso ao Microfone para gravar vídeos."
         }
       ]
     ]
