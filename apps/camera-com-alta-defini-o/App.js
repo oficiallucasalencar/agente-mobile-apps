@@ -1,43 +1,28 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, SafeAreaView, StatusBar } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
+import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, Alert } from 'react-native';
+import { Camera, CameraView, useCameraPermissions } from 'expo-camera';
+import { StatusBar } from 'expo-status-bar';
 
 export default function App() {
   const [facing, setFacing] = useState('back');
-  const [flash, setFlash] = useState('off');
-  const [capturedImage, setCapturedImage] = useState(null);
   const [permission, requestPermission] = useCameraPermissions();
+  const [flash, setFlash] = useState('off');
   const cameraRef = useRef(null);
 
   if (!permission) {
-    return <View style={styles.center}><Text>Carregando permissões...</Text></View>;
+    return <View style={styles.center}><Text style={styles.text}>Carregando permissões...</Text></View>;
   }
 
   if (!permission.granted) {
     return (
-      <SafeAreaView style={styles.permissionContainer}>
-        <Text style={styles.permissionText}>Precisamos de sua permissão para usar a câmera em alta definição.</Text>
+      <View style={styles.center}>
+        <Text style={styles.message}>Precisamos de acesso à câmera para alta definição.</Text>
         <TouchableOpacity style={styles.button} onPress={requestPermission}>
           <Text style={styles.buttonText}>Conceder Permissão</Text>
         </TouchableOpacity>
-      </SafeAreaView>
+      </View>
     );
   }
-
-  const takePicture = async () => {
-    if (cameraRef.current) {
-      try {
-        const photo = await cameraRef.current.takePictureAsync({
-          quality: 1.0,
-          skipProcessing: false,
-        });
-        setCapturedImage(photo.uri);
-      } catch (error) {
-        console.error('Erro ao tirar foto:', error);
-      }
-    }
-  };
 
   function toggleCameraFacing() {
     setFacing(current => (current === 'back' ? 'front' : 'back'));
@@ -47,136 +32,56 @@ export default function App() {
     setFlash(current => (current === 'off' ? 'on' : 'off'));
   }
 
-  if (capturedImage) {
-    return (
-      <SafeAreaView style={styles.previewContainer}>
-        <Image source={{ uri: capturedImage }} style={styles.previewImage} />
-        <View style={styles.previewButtons}>
-          <TouchableOpacity style={styles.buttonSecondary} onPress={() => setCapturedImage(null)}>
-            <Text style={styles.buttonText}>Tirar Outra</Text>
-          </TouchableOpacity>
-        </View>
-        <ExpoStatusBar style="light" />
-      </SafeAreaView>
-    );
+  async function takePicture() {
+    if (cameraRef.current) {
+      try {
+        const photo = await cameraRef.current.takePictureAsync({
+          quality: 1.0,
+          skipProcessing: false,
+        });
+        Alert.alert('Sucesso!', 'Foto em alta definição capturada com sucesso!');
+      } catch (error) {
+        Alert.alert('Erro', 'Não foi possível capturar a foto.');
+      }
+    }
   }
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="light" />
       <CameraView style={styles.camera} facing={facing} flash={flash} ref={cameraRef}>
         <View style={styles.topBar}>
-          <TouchableOpacity style={styles.iconButton} onPress={toggleFlash}>
-            <Text style={styles.iconText}>Flash: {flash.toUpperCase()}</Text>
+          <TouchableOpacity style={styles.topButton} onPress={toggleFlash}>
+            <Text style={styles.topButtonText}>Flash: {flash.toUpperCase()}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.bottomBar}>
-          <TouchableOpacity style={styles.iconButton} onPress={toggleCameraFacing}>
-            <Text style={styles.iconText}>Virar</Text>
+          <TouchableOpacity style={styles.secondaryButton} onPress={toggleCameraFacing}>
+            <Text style={styles.buttonText}>🔄 Girar</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.captureButton} onPress={takePicture}>
             <View style={styles.captureInner} />
           </TouchableOpacity>
+          <View style={{ width: 60 }} />
         </View>
       </CameraView>
-      <ExpoStatusBar style="light" />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000',
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#000',
-  },
-  permissionContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#111',
-    padding: 20,
-  },
-  permissionText: {
-    color: '#fff',
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  camera: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    padding: 20,
-  },
-  bottomBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingBottom: 40,
-  },
-  iconButton: {
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 8,
-  },
-  iconText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  captureButton: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  captureInner: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
-    backgroundColor: '#fff',
-  },
-  previewContainer: {
-    flex: 1,
-    backgroundColor: '#000',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  previewImage: {
-    width: '100%',
-    height: '80%',
-    resizeMode: 'contain',
-  },
-  previewButtons: {
-    flexDirection: 'row',
-    marginTop: 20,
-  },
-  button: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-  },
-  buttonSecondary: {
-    backgroundColor: '#34C759',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
+  container: { flex: 1, backgroundColor: '#000' },
+  camera: { flex: 1, justifyContent: 'space-between' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#121212', padding: 20 },
+  message: { textAlign: 'center', color: '#fff', fontSize: 16, marginBottom: 20 },
+  text: { color: '#fff', fontSize: 16 },
+  button: { backgroundColor: '#007AFF', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 8 },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end', padding: 20 },
+  topButton: { backgroundColor: 'rgba(0,0,0,0.5)', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20 },
+  topButtonText: { color: '#fff', fontSize: 14, fontWeight: 'bold' },
+  bottomBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingBottom: 40 },
+  secondaryButton: { backgroundColor: 'rgba(0,0,0,0.6)', padding: 12, borderRadius: 30 },
+  captureButton: { width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#fff', justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
+  captureInner: { width: 66, height: 66, borderRadius: 33, backgroundColor: '#fff' }
 });
