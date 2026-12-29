@@ -1,63 +1,50 @@
 name: Build Android APK
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: quero-criar-um-jogo-pra-celula
-
+        working-directory: apps/app-android-camera-hd-simples
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/app-android-camera-hd-simples/package-lock.json
 
-      - name: Setup Java JDK
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: 17
 
       - name: Install dependencies
         run: |
+          npm ci
           chmod -R +x node_modules/.bin || true
-          npm install
-
-      - name: Ensure Expo assets exist
-        run: |
-          mkdir -p assets
-          python3 -c '
-          import struct, zlib, os
-          def write_png(path, size=1024):
-              raw = b"".join(b"\x00" + b"\x1e\x88\xe5\xff" * size for _ in range(size))
-              def chunk(tag, data):
-                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
-              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-              with open(path, "wb") as f:
-                  f.write(png)
-          for name in ["icon.png", "adaptive-icon.png", "splash.png", "favicon.png"]:
-              p = os.path.join("assets", name)
-              if not os.path.exists(p):
-                  write_png(p)
-          '
 
       - name: Prebuild Android & Bundle JS
         run: |
           npx expo prebuild --platform android --clean --non-interactive
           mkdir -p android/app/src/main/assets android/app/src/main/res
+          ENTRY_FILE="node_modules/expo/AppEntry.js"
+          if [ -f "index.js" ]; then
+            ENTRY_FILE="index.js"
+          fi
           npx expo export:embed \
             --platform android \
             --dev false \
-            --entry-file node_modules/expo/AppEntry.js \
+            --entry-file "$ENTRY_FILE" \
             --bundle-output android/app/src/main/assets/index.android.bundle \
             --assets-dest android/app/src/main/res
 
@@ -70,5 +57,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: quero-criar-um-jogo-pra-celula/android/app/build/outputs/apk/debug/*.apk
+          name: app-android-camera-hd-simples-debug
+          path: apps/app-android-camera-hd-simples/android/app/build/outputs/apk/debug/*.apk
