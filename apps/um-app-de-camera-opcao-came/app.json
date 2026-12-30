@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Camera Pro Evoluido",
+    "slug": "um-app-de-camera-opcao-came",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#121212"
+    },
+    "android": {
+      "package": "com.camera.pro.evolved",
+      "permissions": [
+        "CAMERA",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permitir que o Camera Pro acesse sua câmera para fotos profissionais."
+        }
+      ]
+    ]
+  }
+}
