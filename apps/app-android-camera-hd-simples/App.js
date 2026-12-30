@@ -1,24 +1,32 @@
 import React, { useState, useRef } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, SafeAreaView } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { StyleSheet, Text, View, TouchableOpacity, Image, SafeAreaView, Alert } from 'react-native';
+import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
 
 export default function App() {
   const [facing, setFacing] = useState('back');
-  const [permission, requestPermission] = useCameraPermissions();
+  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
+  const [micPermission, requestMicPermission] = useMicrophonePermissions();
   const [photoUri, setPhotoUri] = useState(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [videoUri, setVideoUri] = useState(null);
   const cameraRef = useRef(null);
 
-  if (!permission) {
+  if (!cameraPermission || !micPermission) {
     return <View style={styles.container} />;
   }
 
-  if (!permission.granted) {
+  if (!cameraPermission.granted || !micPermission.granted) {
+    const requestAllPermissions = async () => {
+      await requestCameraPermission();
+      await requestMicPermission();
+    };
+
     return (
       <View style={styles.container}>
-        <Text style={styles.message}>Precisamos da sua permissão para acessar a Câmera HD</Text>
-        <TouchableOpacity style={styles.button} onPress={requestPermission}>
-          <Text style={styles.buttonText}>Conceder Permissão</Text>
+        <Text style={styles.message}>Precisamos de permissão para a Câmera e Microfone para gravar vídeos com áudio e fotos HD.</Text>
+        <TouchableOpacity style={styles.button} onPress={requestAllPermissions}>
+          <Text style={styles.buttonText}>Conceder Permissões</Text>
         </TouchableOpacity>
       </View>
     );
@@ -40,6 +48,32 @@ export default function App() {
         }
       } catch (error) {
         console.error('Erro ao capturar foto HD:', error);
+        Alert.alert('Erro', 'Não foi possível capturar a foto.');
+      }
+    }
+  };
+
+  const recordVideo = async () => {
+    if (cameraRef.current) {
+      try {
+        if (isRecording) {
+          cameraRef.current.stopRecording();
+          setIsRecording(false);
+        } else {
+          setIsRecording(true);
+          const video = await cameraRef.current.recordAsync({
+            maxDuration: 60,
+            quality: '1080p',
+          });
+          if (video) {
+            setVideoUri(video.uri);
+          }
+          setIsRecording(false);
+        }
+      } catch (error) {
+        console.error('Erro na gravação de vídeo:', error);
+        setIsRecording(false);
+        Alert.alert('Erro', 'Falha ao gravar vídeo com áudio.');
       }
     }
   };
@@ -61,13 +95,19 @@ export default function App() {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
+      <CameraView style={styles.camera} facing={facing} ref={cameraRef} mode="video">
         <View style={styles.buttonContainer}>
           <TouchableOpacity style={styles.flipButton} onPress={toggleCameraFacing}>
             <Text style={styles.flipText}>Alternar</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.captureButton} onPress={takePicture}>
             <View style={styles.innerCaptureButton} />
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.recordButton, isRecording && styles.recordingActive]} 
+            onPress={recordVideo}
+          >
+            <Text style={styles.recordText}>{isRecording ? 'Parar' : 'Gravar'}</Text>
           </TouchableOpacity>
         </View>
       </CameraView>
@@ -80,71 +120,84 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000',
     justifyContent: 'center',
+    alignItems: 'center',
   },
   message: {
-    textAlign: 'center',
-    paddingHorizontal: 20,
-    marginBottom: 20,
     color: '#fff',
+    textAlign: 'center',
+    paddingBottom: 20,
     fontSize: 16,
+    marginHorizontal: 20,
   },
   camera: {
     flex: 1,
+    width: '100%',
   },
   buttonContainer: {
     flex: 1,
-    flexDirection: 'row',
     backgroundColor: 'transparent',
-    margin: 30,
+    flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'flex-end',
+    marginBottom: 40,
+  },
+  flipButton: {
+    padding: 15,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderRadius: 8,
+  },
+  flipText: {
+    fontSize: 16,
+    color: '#fff',
+  },
+  captureButton: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  innerCaptureButton: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: '#fff',
+  },
+  recordButton: {
+    padding: 15,
+    backgroundColor: '#ff4444',
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  recordingActive: {
+    backgroundColor: '#cc0000',
+  },
+  recordText: {
+    fontSize: 16,
+    color: '#fff',
+    fontWeight: 'bold',
   },
   button: {
     backgroundColor: '#007AFF',
-    paddingVertical: 14,
-    paddingHorizontal: 28,
-    borderRadius: 10,
-    alignSelf: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 8,
   },
   buttonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
   },
-  flipButton: {
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-  },
-  flipText: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#ffffff',
-  },
-  captureButton: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    borderWidth: 4,
-    borderColor: '#ffffff',
-    backgroundColor: 'transparent',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  innerCaptureButton: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: '#ffffff',
-  },
   preview: {
     flex: 1,
-    resizeMode: 'contain',
+    width: '100%',
   },
   previewControls: {
     position: 'absolute',
     bottom: 40,
-    alignSelf: 'center',
+    width: '100%',
+    alignItems: 'center',
   },
 });

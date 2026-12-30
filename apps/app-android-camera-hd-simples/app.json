@@ -9,22 +9,36 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000000"
+      "backgroundColor": "#121212"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Este aplicativo precisa de acesso à câmera para tirar fotos HD e gravar vídeos.",
+        "NSMicrophoneUsageDescription": "Este aplicativo precisa de acesso ao microfone para gravar áudio nos vídeos."
+      }
     },
     "android": {
-      "package": "com.anonymous.appandroidcamerahdsimples",
-      "permissions": ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"]
+      "package": "com.anonimo.camerahdsimples",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "plugins": [
       [
         "expo-camera",
         {
-          "cameraPermission": "Permita o acesso à câmera para capturar fotos em alta definição."
+          "cameraPermission": "Conceder permissão para acessar a câmera para fotos e vídeos.",
+          "microphonePermission": "Conceder permissão para gravar áudio nos vídeos."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
   }
 }
