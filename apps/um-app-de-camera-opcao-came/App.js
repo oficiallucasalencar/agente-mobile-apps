@@ -29,35 +29,34 @@ export default function App() {
   const [facing, setFacing] = useState('back');
   const [permission, requestPermission] = useCameraPermissions();
   const [capturedImage, setCapturedImage] = useState(null);
-  const [selectedFilter, setSelectedFilter] = useState('normal');
   const [previewVisible, setPreviewVisible] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState('normal');
+  const [errorMessage, setErrorMessage] = useState(null);
   const cameraRef = useRef(null);
 
   if (!permission) {
-    return <View style={styles.centerContainer}><Text>Carregando permissões...</Text></View>;
+    return <View style={styles.center}><Text>Carregando permissões...</Text></View>;
   }
 
   if (!permission.granted) {
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.errorText}>Precisamos de acesso à câmera para continuar.</Text>
+      <SafeAreaView style={styles.center}>
+        <Text style={styles.textError}>Precisamos de acesso à câmera para continuar.</Text>
         <TouchableOpacity style={styles.button} onPress={requestPermission}>
           <Text style={styles.buttonText}>Conceder Permissão</Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
     );
   }
 
   const takePicture = async () => {
     if (cameraRef.current) {
       try {
-        const photo = await cameraRef.current.takePictureAsync({ skipProcessing: false });
-        if (photo && photo.uri) {
-          setCapturedImage(photo.uri);
-          setPreviewVisible(true);
-        }
+        const photo = await cameraRef.current.takePictureAsync({ skipProcessing: true });
+        setCapturedImage(photo.uri);
+        setPreviewVisible(true);
       } catch (error) {
-        console.error('Erro ao tirar foto:', error);
+        setErrorMessage('Falha ao capturar foto: ' + error.message);
       }
     }
   };
@@ -69,6 +68,16 @@ export default function App() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
+      
+      {errorMessage && (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>{errorMessage}</Text>
+          <TouchableOpacity onPress={() => setErrorMessage(null)}>
+            <Ionicons name="close-circle" size={20} color="#fff" />
+          </TouchableOpacity>
+        </View>
+      )}
+
       <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
         <View style={styles.topBar}>
           <TouchableOpacity style={styles.iconButton} onPress={toggleCameraFacing}>
@@ -90,34 +99,25 @@ export default function App() {
           </ScrollView>
 
           <TouchableOpacity style={styles.captureBtn} onPress={takePicture}>
-            <View style={styles.captureInner} />
+            <View style={styles.captureBtnInner} />
           </TouchableOpacity>
         </View>
       </CameraView>
 
       <Modal visible={previewVisible} animationType="slide">
-        <View style={styles.previewContainer}>
+        <SafeAreaView style={styles.previewContainer}>
           {capturedImage && (
             <Image source={{ uri: capturedImage }} style={styles.previewImage} />
           )}
           <View style={styles.previewActions}>
             <TouchableOpacity
-              style={[styles.button, styles.cancelButton]}
+              style={[styles.button, styles.buttonSecondary]}
               onPress={() => setPreviewVisible(false)}
             >
-              <Text style={styles.buttonText}>Descartar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.button}
-              onPress={() => {
-                alert('Foto salva com sucesso!');
-                setPreviewVisible(false);
-              }}
-            >
-              <Text style={styles.buttonText}>Salvar</Text>
+              <Text style={styles.buttonText}>Tirar Outra</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </SafeAreaView>
       </Modal>
     </SafeAreaView>
   );
@@ -126,105 +126,111 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000'
+    backgroundColor: '#000',
   },
-  centerContainer: {
+  center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#111'
+    backgroundColor: '#111',
   },
   camera: {
     flex: 1,
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    padding: 20
+    padding: 20,
   },
   bottomBar: {
     paddingBottom: 30,
-    alignItems: 'center'
+    alignItems: 'center',
   },
   iconButton: {
     padding: 10,
     backgroundColor: 'rgba(0,0,0,0.4)',
-    borderRadius: 30
+    borderRadius: 30,
   },
   filterScroll: {
     marginBottom: 20,
-    maxHeight: 50
+    paddingHorizontal: 10,
   },
   filterBtn: {
-    paddingHorizontal: 15,
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(255,255,255,0.2)',
     borderRadius: 20,
     marginHorizontal: 5,
-    justifyContent: 'center'
   },
   filterBtnActive: {
-    backgroundColor: '#007AFF'
+    backgroundColor: '#fff',
   },
   filterText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 14
   },
   captureBtn: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
     borderWidth: 4,
     borderColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'transparent'
   },
-  captureInner: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
-    backgroundColor: '#fff'
+  captureBtnInner: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: '#fff',
   },
   previewContainer: {
     flex: 1,
     backgroundColor: '#000',
-    justifyContent: 'center',
-    alignItem: 'center'
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   previewImage: {
     width: width,
-    height: width * 1.33,
-    resizeMode: 'contain'
+    height: width * 1.25,
+    resizeMode: 'contain',
   },
   previewActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
     padding: 20,
-    width: '100%'
+    width: '100%',
+    alignItems: 'center',
   },
   button: {
     backgroundColor: '#007AFF',
+    paddingHorizontal: 20,
     paddingVertical: 12,
-    paddingHorizontal: 25,
     borderRadius: 8,
-    alignItems: 'center'
   },
-  cancelButton: {
-    backgroundColor: '#FF3B30'
+  buttonSecondary: {
+    backgroundColor: '#555',
   },
   buttonText: {
     color: '#fff',
+    fontWeight: 'bold',
     fontSize: 16,
-    fontWeight: 'bold'
+  },
+  textError: {
+    color: '#ff4444',
+    textAlign: 'center',
+    marginBottom: 20,
+    fontSize: 16,
+  },
+  errorBanner: {
+    backgroundColor: '#ff4444',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 10,
   },
   errorText: {
     color: '#fff',
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 20
-  }
+    fontWeight: 'bold',
+  },
 });
