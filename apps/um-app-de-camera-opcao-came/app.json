@@ -1,29 +1,31 @@
 {
   "expo": {
-    "name": "Camera Pro Evoluido",
+    "name": "um-app-de-camera-opcao-came",
     "slug": "um-app-de-camera-opcao-came",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#121212"
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
     },
     "android": {
-      "package": "com.camera.pro.evolved",
-      "permissions": [
-        "CAMERA",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_EXTERNAL_STORAGE"
-      ]
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.anonymous.umappdecameraopcaocame"
     },
     "plugins": [
       [
         "expo-camera",
         {
-          "cameraPermission": "Permitir que o Camera Pro acesse sua câmera para fotos profissionais."
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera."
         }
       ]
     ]
