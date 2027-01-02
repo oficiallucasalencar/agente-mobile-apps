@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Strike X1",
+    "slug": "strike-x1",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.strikex1.game"
+    },
+    "android": {
+      "package": "com.strikex1.game"
+    }
+  }
+}
