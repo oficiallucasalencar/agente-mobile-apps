@@ -76,14 +76,24 @@ jobs:
                       f.write_text(new, encoding="utf-8")
                       print(f"Patched: {f}")
 
-          main_props = Path("android/gradle.properties")
-          if main_props.exists():
-              print("--- android/gradle.properties (filtrado) ---")
-              for line in main_props.read_text(encoding="utf-8").splitlines():
-                  if "kotlin" in line.lower() or "compose" in line.lower():
-                      print(line)
+          init_script = Path("android/init-kotlin.gradle")
+          init_script.write_text(
+              """
+              allprojects {
+                  ext.kotlinVersion = "1.9.25"
+                  configurations.all {
+                      resolutionStrategy.eachDependency { details ->
+                          if (details.requested.group == "org.jetbrains.kotlin") {
+                              details.useVersion("1.9.25")
+                          }
+                      }
+                  }
+              }
+              """,
+              encoding="utf-8",
+          )
+          print("Criado:", init_script)
           EOF
-          echo "ORG_GRADLE_PROJECT_kotlinVersion=1.9.25" >> "$GITHUB_ENV"
 
       - name: Expo Export Embed Bundle
         working-directory: apps/um-app-de-camera-opcao-came
@@ -100,7 +110,7 @@ jobs:
         working-directory: apps/um-app-de-camera-opcao-came/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --init-script init-kotlin.gradle -PkotlinVersion=1.9.25 -Pandroid.kotlinVersion=1.9.25
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
