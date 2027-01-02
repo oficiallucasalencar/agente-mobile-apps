@@ -1,16 +1,28 @@
 {
   "expo": {
     "name": "Strike X1",
-    "slug": "strike-x1",
+    "slug": "strikex1",
     "version": "1.0.0",
     "orientation": "landscape",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#151718"
+    },
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.strikex1.game"
+      "supportsTablet": true
     },
     "android": {
-      "package": "com.strikex1.game"
+      "package": "com.strikex1.game",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#151718"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     }
   }
 }

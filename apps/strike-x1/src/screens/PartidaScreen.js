@@ -1,116 +1,74 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Dimensions, SafeAreaView } from 'react-native';
-import { jogoEngine } from '../game/engineLocal';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 
-const { width, height } = Dimensions.get('window');
+export default function PartidaScreen({ arma, onVoltar }) {
+  const [vida, setVida] = useState(100);
+  const [municao, setMunicao] = useState(30);
+  const [placar, setPlacar] = useState({ tr: 0, ct: 0 });
 
-export default function PartidaScreen({ navigation, route }) {
-  const modo = route?.params?.modo || 'bots';
-  const [estadoJogo, setEstadoJogo] = useState(jogoEngine.getEstado());
+  const disparar = () => {
+    if (municao > 0) setMunicao(municao - 1);
+  };
 
-  useEffect(() => {
-    jogoEngine.iniciar(modo, (novoEstado) => {
-      setEstadoJogo({ ...novoEstado });
-    });
-    return () => {
-      jogoEngine.parar();
-    };
-  }, [modo]);
+  const recarregar = () => {
+    setMunicao(30);
+  };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.botaoVoltar}>
-          <Text style={styles.textoBotaoVoltar}>SAIR</Text>
+    <View style={styles.container}>
+      <View style={styles.hudTopo}>
+        <TouchableOpacity onPress={onVoltar} style={styles.botaoSair}>
+          <Text style={styles.textoBotaoSair}>X</Text>
         </TouchableOpacity>
-        <Text style={styles.tituloHeader}>MODO: {modo.toUpperCase()}</Text>
-        <Text style={styles.textoPlacar}>TR {estadoJogo.placarTR} x {estadoJogo.placarCT} CT</Text>
+        <Text style={styles.placarTexto}>TR {placar.tr} : {placar.ct} CT</Text>
+        <Text style={styles.armaTexto}>Arma: {arma || 'Padrão'}</Text>
       </View>
 
-      <View style={styles.arenaContainer}>
-        <Text style={styles.textoArena}>SIMULAÇÃO DE COMBATE 3D / TÁTICO</Text>
-        <Text style={styles.textoInfo}>HP: {estadoJogo.jogadorHP} | Colete: {estadoJogo.jogadorColete}</Text>
+      <View style={styles.arenaCentro}>
+        <View style={styles.crosshair}>
+          <View style={styles.crosshairH} />
+          <View style={styles.crosshairV} />
+        </View>
+        <Text style={styles.radioTexto}>Rádio: "Inimigo avistado no Bombsite B!"</Text>
       </View>
 
-      <View style={styles.hudControles}>
-        <TouchableOpacity style={styles.botaoAcao} onPress={() => jogoEngine.atirar()}>
-          <Text style={styles.textoAcao}>FOGO</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.botaoAcao} onPress={() => jogoEngine.recarregar()}>
-          <Text style={styles.textoAcao}>RECARREGAR</Text>
-        </TouchableOpacity>
+      <View style={styles.hudInferior}>
+        <View style={styles.statusContainer}>
+          <Text style={styles.statusTexto}>VIDA: {vida}</Text>
+          <Text style={styles.statusTexto}>MUNIÇÃO: {municao}/90</Text>
+        </View>
+
+        <View style={styles.botoesAcao}>
+          <TouchableOpacity style={styles.botaoAcao} onPress={recarregar}>
+            <Text style={styles.textoAcao}>RECARREGAR</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.botaoAcao, styles.botaoTiro]} onPress={disparar}>
+            <Text style={styles.textoAcaoTiro}>ATIRAR</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#151718',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 10,
-    backgroundColor: '#1F2325',
-    borderBottomWidth: 1,
-    borderBottomColor: '#333',
-  },
-  botaoVoltar: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: '#D9534F',
-    borderRadius: 4,
-  },
-  textoBotaoVoltar: {
-    color: '#FFF',
-    fontWeight: 'bold',
-    fontSize: 12,
-  },
-  tituloHeader: {
-    color: '#FFF',
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
-  textoPlacar: {
-    color: '#5CB85C',
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
-  arenaContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  textoArena: {
-    color: '#AAA',
-    fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  textoInfo: {
-    color: '#FFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  hudControles: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    padding: 15,
-    backgroundColor: '#1F2325',
-  },
-  botaoAcao: {
-    backgroundColor: '#F0AD4E',
-    paddingVertical: 12,
-    paddingHorizontal: 25,
-    borderRadius: 6,
-  },
-  textoAcao: {
-    color: '#151718',
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
+  container: { flex: 1, backgroundColor: '#0B0C0E' },
+  hudTopo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 40, backgroundColor: 'rgba(0,0,0,0.6)' },
+  botaoSair: { padding: 8, backgroundColor: '#FF4444', borderRadius: 4 },
+  textoBotaoSair: { color: '#FFF', fontWeight: 'bold' },
+  placarTexto: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
+  armaTexto: { color: '#AAA', fontSize: 12 },
+  arenaCentro: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  crosshair: { width: 20, height: 20, justifyContent: 'center', alignItems: 'center' },
+  crosshairH: { width: 20, height: 2, backgroundColor: 'rgba(255,255,255,0.7)', position: 'absolute' },
+  crosshairV: { width: 2, height: 20, backgroundColor: 'rgba(255,255,255,0.7)', position: 'absolute' },
+  radioTexto: { color: '#4BB543', position: 'absolute', bottom: 20, fontSize: 12, backgroundColor: 'rgba(0,0,0,0.5)', padding: 6, borderRadius: 4 },
+  hudInferior: { padding: 16, backgroundColor: 'rgba(0,0,0,0.8)' },
+  statusContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
+  statusTexto: { color: '#FFF', fontSize: 14, fontWeight: 'bold' },
+  botoesAcao: { flexDirection: 'row', justifyContent: 'space-between' },
+  botaoAcao: { backgroundColor: '#333', paddingVertical: 14, paddingHorizontal: 20, borderRadius: 6, flex: 1, marginRight: 8, alignItems: 'center' },
+  botaoTiro: { backgroundColor: '#FF4444', marginRight: 0 },
+  textoAcao: { color: '#FFF', fontWeight: 'bold', fontSize: 12 },
+  textoAcaoTiro: { color: '#FFF', fontWeight: 'bold', fontSize: 14 }
 });

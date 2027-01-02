@@ -1,24 +1,21 @@
-export interface MatchInvite {
-  from: string;
-  roomCode: string;
-}
-
 export class NetworkClient {
-  public isOnline: boolean = false;
-  public ping: number = 15;
-  public roomCode: string | null = null;
+  isConnected: boolean = false;
+  ping: number = 15;
+  roomId: string | null = null;
 
-  public connectMatchmaking(onStatus: (status: string) => void) {
-    this.isOnline = true;
-    onStatus('Conectado ao Matchmaking X1');
+  connect(callback: (status: boolean) => void) {
+    setTimeout(() => {
+      this.isConnected = true;
+      callback(true);
+    }, 500);
   }
 
-  public disconnect() {
-    this.isOnline = false;
-    this.roomCode = null;
+  createRoom(roomId: string) {
+    this.roomId = roomId;
   }
 
-  public getPing(): number {
-    return this.isOnline ? Math.floor(20 + Math.random() * 30) : 0;
+  disconnect() {
+    this.isConnected = false;
+    this.roomId = null;
   }
 }
