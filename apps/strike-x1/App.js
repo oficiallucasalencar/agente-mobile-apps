@@ -1,81 +1,55 @@
-import React, { useMemo, useState } from "react";
-import { SafeAreaView, View, TouchableOpacity, Text, StyleSheet } from "react-native";
-import { ARSENAL_POR_CLASSE } from "./src/data/arsenal";
-import ArsenalScreen from "./src/screens/ArsenalScreen";
-import PartidaScreen from "./src/screens/PartidaScreen";
+import React, { useState } from 'react';
+import { SafeAreaView, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import ArsenalScreen from './src/screens/ArsenalScreen';
+import PartidaScreen from './src/screens/PartidaScreen';
 
 export default function App() {
-  const [tela, setTela] = useState("arsenal");
-  const [armaAtivaId, setArmaAtivaId] = useState("m4_x1");
-
-  const armaAtiva = useMemo(() => {
-    const todas = Object.values(ARSENAL_POR_CLASSE).flat();
-    return todas.find((a) => a.id === armaAtivaId) || todas[0];
-  }, [armaAtivaId]);
+  const [telaAtual, setTelaAtual] = useState('menu');
+  const [modoJogo, setModoJogo] = useState('bots');
+  const [faccao, setFaccao] = useState('terroristas');
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.navBar}>
-        <TouchableOpacity
-          style={[styles.navButton, tela === "arsenal" && styles.activeTab]}
-          onPress={() => setTela("arsenal")}
-        >
-          <Text style={[styles.navText, tela === "arsenal" && styles.activeText]}>Arsenal / Loadout</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.navButton, tela === "partida" && styles.activeTab]}
-          onPress={() => setTela("partida")}
-        >
-          <Text style={[styles.navText, tela === "partida" && styles.activeText]}>Partida X1 / Batalha</Text>
-        </TouchableOpacity>
-      </View>
+      <StatusBar style="light" />
+      {telaAtual === 'menu' && (
+        <View style={styles.menuContainer}>
+          <Text style={styles.titulo}>STRIKE X1</Text>
+          <Text style={styles.subtitulo}>FPS TÁTICO MODULAR</Text>
 
-      <View style={styles.content}>
-        {tela === "arsenal" ? (
-          <ArsenalScreen
-            armaAtivaId={armaAtivaId}
-            onSelecionarArma={setArmaAtivaId}
-            onEntrarPartida={() => setTela("partida")}
-          />
-        ) : (
-          <PartidaScreen arma={armaAtiva} />
-        )}
-      </View>
+          <TouchableOpacity style={styles.botao} onPress={() => { setModoJogo('bots'); setTelaAtual('arsenal'); }}>
+            <Text style={styles.textoBotao}>JOGAR VS BOTS (OFFLINE)</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.botao} onPress={() => { setModoJogo('online'); setTelaAtual('arsenal'); }}>
+            <Text style={styles.textoBotao}>MULTIPLAYER ONLINE</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {telaAtual === 'arsenal' && (
+        <ArsenalScreen 
+          faccao={faccao} 
+          onSalvarLoadout={() => setTelaAtual('partida')} 
+        />
+      )}
+
+      {telaAtual === 'partida' && (
+        <PartidaScreen 
+          modo={modoJogo} 
+          faccao={faccao} 
+          onSair={() => setTelaAtual('menu')} 
+        />
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#0f172a",
-  },
-  navBar: {
-    flexDirection: "row",
-    backgroundColor: "#1e293b",
-    padding: 10,
-    justifyContent: "center",
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#334155",
-  },
-  navButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: "#334155",
-  },
-  activeTab: {
-    backgroundColor: "#2563eb",
-  },
-  navText: {
-    color: "#94a3b8",
-    fontWeight: "bold",
-  },
-  activeText: {
-    color: "#ffffff",
-  },
-  content: {
-    flex: 1,
-  },
+  container: { flex: 1, backgroundColor: '#151718' },
+  menuContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  titulo: { color: '#00FF66', fontSize: 32, fontWeight: 'bold', marginBottom: 8, letterSpacing: 2 },
+  subtitulo: { color: '#888', fontSize: 14, marginBottom: 40, letterSpacing: 1 },
+  botao: { backgroundColor: '#22252A', borderWidth: 1, borderColor: '#00FF66', paddingVertical: 14, paddingHorizontal: 28, borderRadius: 8, marginBottom: 16, width: '80%', alignItems: 'center' },
+  textoBotao: { color: '#00FF66', fontWeight: 'bold', fontSize: 14 }
 });

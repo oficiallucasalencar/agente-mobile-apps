@@ -11,18 +11,14 @@
       "resizeMode": "contain",
       "backgroundColor": "#151718"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "package": "com.strikex1.game",
-      "adaptiveIcon": {
-        "backgroundColor": "#151718"
-      }
+      "package": "com.strikex1.app"
     },
-    "plugins": []
+    "web": {
+      "favicon": null
+    }
   }
 }

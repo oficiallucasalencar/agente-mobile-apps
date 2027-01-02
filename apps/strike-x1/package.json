@@ -8,17 +8,13 @@
     "web": "expo start --web"
   },
   "dependencies": {
-    "expo": "~52.0.25",
-    "expo-asset": "~11.0.2",
-    "expo-font": "~13.0.2",
+    "expo": "~52.0.0",
     "expo-status-bar": "~2.0.0",
     "react": "18.3.1",
     "react-native": "0.76.9"
   },
   "devDependencies": {
-    "@babel/core": "^7.25.2",
-    "@types/react": "~18.3.12",
-    "typescript": "^5.3.3"
+    "@babel/core": "^7.25.2"
   },
   "private": true
 }
