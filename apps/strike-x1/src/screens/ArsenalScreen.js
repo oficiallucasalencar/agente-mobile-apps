@@ -1,99 +1,69 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
-import { ARMAS, EQUIPAMENTOS, FACCIOES, CLASSES } from '../game/loadout';
+import { FACTIONS, CLASSES, getLoadout } from '../game/loadout';
 
-export default function ArsenalScreen({ armaAtivaId, onSelecionarArma, onVoltar }) {
-  const [faccaoSelecionada, setFaccaoSelecionada] = useState(FACCIOES.TERRORISTAS);
-  const [classeSelecionada, setClasseSelecionada] = useState(CLASSES[0]);
-  const [dinheiro, setDinheiro] = useState(5000);
-  const [loadoutAtual, setLoadoutAtual] = useState(['ak47', 'glock']);
+export default function ArsenalScreen({ navigation }) {
+  const [faction, setFaction] = useState(FACTIONS.TERRORIST);
+  const [selectedClass, setSelectedClass] = useState(CLASSES.ASSAULT);
 
-  const armasFiltradas = ARMAS.filter(a => a.faccao === 'AMBOS' || a.faccao === faccaoSelecionada);
-
-  const comprarItem = (item) => {
-    if (dinheiro >= item.preco) {
-      setDinheiro(dinheiro - item.preco);
-      if (!loadoutAtual.includes(item.id)) {
-        setLoadoutAtual([...loadoutAtual, item.id]);
-      }
-      if (onSelecionarArma && item.tipo !== 'Granada' && item.tipo !== 'Colete') {
-        onSelecionarArma(item.id);
-      }
-    }
-  };
+  const currentLoadout = getLoadout(faction, selectedClass);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.botaoVoltar} onPress={onVoltar}>
-          <Text style={styles.textoVoltar}>{'< Voltar'}</Text>
-        </TouchableOpacity>
-        <Text style={styles.titulo}>ARSENAL & LOADOUT</Text>
-        <Text style={styles.dinheiro}>${dinheiro}</Text>
-      </View>
-
-      <View style={styles.seletorContainer}>
+    <ScrollView style={styles.container}>
+      <Text style={styles.title}>ARSENAL & LOADOUT</Text>
+      
+      <View style={styles.row}>
         <TouchableOpacity 
-          style={[styles.botaoSeletor, faccaoSelecionada === FACCIOES.TERRORISTAS && styles.ativo]} 
-          onPress={() => setFaccaoSelecionada(FACCIOES.TERRORISTAS)}>
-          <Text style={styles.textoSeletor}>Terroristas</Text>
+          style={[styles.btn, faction === FACTIONS.TERRORIST && styles.activeBtn]} 
+          action={() => {}}
+          onPress={() => setFaction(FACTIONS.TERRORIST)}>
+          <Text style={styles.btnText}>Terroristas</Text>
         </TouchableOpacity>
         <TouchableOpacity 
-          style={[styles.botaoSeletor, faccaoSelecionada === FACCIOES.CT && styles.ativo]} 
-          onPress={() => setFaccaoSelecionada(FACCIOES.CT)}>
-          <Text style={styles.textoSeletor}>Contra-Terroristas</Text>
+          style={[styles.btn, faction === FACTIONS.COUNTER && styles.activeBtn]} 
+          onPress={() => setFaction(FACTIONS.COUNTER)}>
+          <Text style={styles.btnText}>Contra-Terroristas</Text>
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.lista}>
-        <Text style={styles.secaoTitulo}>Armas Disponíveis</Text>
-        {armasFiltradas.map(arma => {
-          const equipada = armaAtivaId === arma.id || loadoutAtual.includes(arma.id);
-          return (
-            <TouchableOpacity 
-              key={arma.id} 
-              style={[styles.cardArma, equipada && styles.cardEquipado]}
-              onPress={() => comprarItem(arma)}>
-              <View>
-                <Text style={styles.nomeArma}>{arma.nome}</Text>
-                <Text style={styles.infoArma}>{arma.tipo} | Dano: {arma.dano}</Text>
-              </View>
-              <Text style={styles.precoArma}>${arma.preco}</Text>
-            </TouchableOpacity>
-          );
-        })}
-
-        <Text style={styles.secaoTitulo}>Equipamentos</Text>
-        {EQUIPAMENTOS.map(eq => (
+      <View style={styles.row}>
+        {[CLASSES.ASSAULT, CLASSES.SNIPER, CLASSES.SUPPORT].map((cls) => (
           <TouchableOpacity 
-            key={eq.id} 
-            style={styles.cardArma}
-            onPress={() => comprarItem(eq)}>
-            <Text style={styles.nomeArma}>{eq.nome}</Text>
-            <Text style={styles.precoArma}>${eq.preco}</Text>
+            key={cls}
+            style={[styles.classBtn, selectedClass === cls && styles.activeBtn]}
+            onPress={() => setSelectedClass(cls)}>
+            <Text style={styles.btnText}>{cls.toUpperCase()}</Text>
           </TouchableOpacity>
         ))}
-      </ScrollView>
-    </View>
+      </View>
+
+      <View style={styles.loadoutCard}>
+        <Text style={styles.cardTitle}>Loadout Atual ({faction.toUpperCase()} - {selectedClass.toUpperCase()})</Text>
+        <Text style={styles.itemText}>Principal: {currentLoadout.primary}</Text>
+        <Text style={styles.itemText}>Secundária: {currentLoadout.secondary}</Text>
+        <Text style={styles.itemText}>Colete: {currentLoadout.armor ? 'Sim' : 'Não'}</Text>
+        <Text style={styles.itemText}>Capacete: {currentLoadout.helmet ? 'Sim' : 'Não'}</Text>
+        <Text style={styles.itemText}>Granada Gás: {currentLoadout.gasGrenade}</Text>
+        <Text style={styles.itemText}>Granada Explosiva: {currentLoadout.fragGrenade}</Text>
+      </View>
+
+      <TouchableOpacity style={styles.backBtn} onPress={() => navigation && navigation.goBack ? navigation.goBack() : null}>
+        <Text style={styles.btnText}>Voltar ao Menu</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#151718', padding: 16 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15, marginTop: 30 },
-  botaoVoltar: { padding: 8 },
-  textoVoltar: { color: '#FF4444', fontWeight: 'bold' },
-  titulo: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold', letterSpacing: 1 },
-  dinheiro: { color: '#4BB543', fontSize: 18, fontWeight: 'bold' },
-  seletorContainer: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 15 },
-  botaoSeletor: { paddingVertical: 8, paddingHorizontal: 16, backgroundColor: '#222', borderRadius: 4 },
-  ativo: { backgroundColor: '#FF4444' },
-  textoSeletor: { color: '#FFF', fontWeight: 'bold' },
-  lista: { flex: 1 },
-  secaoTitulo: { color: '#888', fontSize: 14, marginVertical: 10, textTransform: 'uppercase', letterSpacing: 1 },
-  cardArma: { backgroundColor: '#1E2224', padding: 12, borderRadius: 6, marginBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardEquipado: { borderWidth: 1, borderColor: '#4BB543' },
-  nomeArma: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
-  infoArma: { color: '#AAA', fontSize: 12, marginTop: 4 },
-  precoArma: { color: '#4BB543', fontSize: 16, fontWeight: 'bold' }
+  container: { flex: 1, backgroundColor: '#151718', padding: 20 },
+  title: { color: '#fff', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 20, letterSpacing: 2 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
+  btn: { flex: 1, backgroundColor: '#222', padding: 12, alignItems: 'center', marginHorizontal: 5, borderRadius: 4, borderWidth: 1, borderColor: '#333' },
+  classBtn: { flex: 1, backgroundColor: '#222', padding: 10, alignItems: 'center', marginHorizontal: 3, borderRadius: 4, borderWidth: 1, borderColor: '#333' },
+  activeBtn: { backgroundColor: '#c0392b', borderColor: '#e74c3c' },
+  btnText: { color: '#fff', fontWeight: 'bold', fontSize: 12 },
+  loadoutCard: { backgroundColor: '#1e2224', padding: 15, borderRadius: 6, borderWidth: 1, borderColor: '#333', marginTop: 10 },
+  cardTitle: { color: '#e74c3c', fontSize: 16, fontWeight: 'bold', marginBottom: 10 },
+  itemText: { color: '#ccc', fontSize: 14, marginBottom: 6 },
+  backBtn: { backgroundColor: '#333', padding: 15, alignItems: 'center', marginTop: 30, borderRadius: 4 }
 });

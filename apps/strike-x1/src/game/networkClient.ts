@@ -1,21 +1,21 @@
 export class NetworkClient {
-  isConnected: boolean = false;
-  ping: number = 15;
-  roomId: string | null = null;
+  constructor() {
+    this.connected = false;
+    this.ping = 15;
+  }
 
-  connect(callback: (status: boolean) => void) {
+  connect(callback) {
     setTimeout(() => {
-      this.isConnected = true;
+      this.connected = true;
       callback(true);
     }, 500);
   }
 
-  createRoom(roomId: string) {
-    this.roomId = roomId;
+  disconnect() {
+    this.connected = false;
   }
 
-  disconnect() {
-    this.isConnected = false;
-    this.roomId = null;
+  getPing() {
+    return this.ping;
   }
 }
