@@ -1,4 +1,4 @@
-{
+﻿{
   "expo": {
     "name": "Strike X1",
     "slug": "strike-x1",
@@ -18,7 +18,7 @@
     "android": {
       "package": "com.strikex1.game",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/adaptive_icon.png",
         "backgroundColor": "#121212"
       }
     },
