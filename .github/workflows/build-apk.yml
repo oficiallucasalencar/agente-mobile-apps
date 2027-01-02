@@ -33,6 +33,16 @@ jobs:
         run: |
           npx expo prebuild --platform android --clean --non-interactive
 
+      - name: Align Kotlin Version for Compose Compiler
+        working-directory: apps/um-app-de-camera-opcao-came/android
+        run: |
+          grep -q "kotlinVersion=" gradle.properties && \
+            sed -i 's/kotlinVersion=.*/kotlinVersion=1.9.25/' gradle.properties || \
+            echo "kotlinVersion=1.9.25" >> gradle.properties
+          grep -q "android.kotlinVersion=" gradle.properties && \
+            sed -i 's/android.kotlinVersion=.*/android.kotlinVersion=1.9.25/' gradle.properties || \
+            echo "android.kotlinVersion=1.9.25" >> gradle.properties
+
       - name: Expo Export Embed Bundle
         working-directory: apps/um-app-de-camera-opcao-came
         run: |
