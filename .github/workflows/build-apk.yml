@@ -34,14 +34,14 @@ jobs:
           npx expo prebuild --platform android --clean --non-interactive
 
       - name: Align Kotlin Version for Compose Compiler
-        working-directory: apps/um-app-de-camera-opcao-came/android
+        working-directory: apps/um-app-de-camera-opcao-came
         run: |
           python3 - <<'EOF'
           from pathlib import Path
           import re
 
-          target_kotlin = "1.9.25"
-          root = Path(".")
+          target = "1.9.25"
+          targets_dirs = [Path("android"), Path("node_modules/expo-modules-core/android")]
 
           def upsert_prop(path: Path, key: str, value: str) -> None:
               if not path.exists():
@@ -56,35 +56,34 @@ jobs:
                   text += f"{key}={value}\n"
               path.write_text(text, encoding="utf-8")
 
-          for props_path in [root / "gradle.properties", root / "app" / "gradle.properties"]:
-              upsert_prop(props_path, "kotlinVersion", target_kotlin)
-              upsert_prop(props_path, "android.kotlinVersion", target_kotlin)
+          for base in targets_dirs:
+              if not base.exists():
+                  continue
+              for props in [base / "gradle.properties", base / "app" / "gradle.properties"]:
+                  upsert_prop(props, "kotlinVersion", target)
+                  upsert_prop(props, "android.kotlinVersion", target)
 
-          gradle_files = list(root.rglob("build.gradle")) + list(root.rglob("build.gradle.kts")) + list(root.rglob("settings.gradle")) + list(root.rglob("settings.gradle.kts"))
-          patterns = [
-              (r'(kotlinVersion\s*=\s*["\'])1\.9\.24(["\'])', rf'\g<1>{target_kotlin}\2'),
-              (r'(kotlinVersion\s+)["\']1\.9\.24["\']', rf'\g<1>"{target_kotlin}"'),
-              (r'(org\.jetbrains\.kotlin:kotlin-gradle-plugin:)1\.9\.24', rf'\g<1>{target_kotlin}'),
-              (r'(id\(["\']org\.jetbrains\.kotlin\.android["\']\)\s+version\s+["\'])1\.9\.24(["\'])', rf'\g<1>{target_kotlin}\2'),
-              (r'(org\.jetbrains\.kotlin\.android["\']\s+version\s+["\'])1\.9\.24(["\'])', rf'\g<1>{target_kotlin}\2'),
-          ]
+              gradle_files = (
+                  list(base.rglob("build.gradle"))
+                  + list(base.rglob("build.gradle.kts"))
+                  + list(base.rglob("settings.gradle"))
+                  + list(base.rglob("settings.gradle.kts"))
+              )
+              for f in gradle_files:
+                  txt = f.read_text(encoding="utf-8")
+                  new = re.sub(r"1\.9\.24", target, txt)
+                  if new != txt:
+                      f.write_text(new, encoding="utf-8")
+                      print(f"Patched: {f}")
 
-          for path in gradle_files:
-              text = path.read_text(encoding="utf-8")
-              updated = text
-              for pat, repl in patterns:
-                  updated = re.sub(pat, repl, updated)
-              if updated != text:
-                  path.write_text(updated, encoding="utf-8")
-                  print(f"Atualizado: {path}")
-
-          main_props = root / "gradle.properties"
+          main_props = Path("android/gradle.properties")
           if main_props.exists():
-              print("--- gradle.properties (filtrado) ---")
+              print("--- android/gradle.properties (filtrado) ---")
               for line in main_props.read_text(encoding="utf-8").splitlines():
                   if "kotlin" in line.lower() or "compose" in line.lower():
                       print(line)
           EOF
+          echo "ORG_GRADLE_PROJECT_kotlinVersion=1.9.25" >> "$GITHUB_ENV"
 
       - name: Expo Export Embed Bundle
         working-directory: apps/um-app-de-camera-opcao-came
